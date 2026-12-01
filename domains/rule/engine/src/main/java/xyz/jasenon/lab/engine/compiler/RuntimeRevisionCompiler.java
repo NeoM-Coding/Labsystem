@@ -17,7 +17,7 @@ import java.time.ZoneId;
 import java.util.*;
 
 @Component
-public final class RuntimeRevisionCompiler {
+public class RuntimeRevisionCompiler {
     private static String text(String v) {
         if (v == null || v.isBlank()) throw new IllegalArgumentException("blank identifier or value");
         return v;

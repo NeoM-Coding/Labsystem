@@ -15,7 +15,79 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import static org.assertj.core.api.Assertions.*;
 
-class TracingTests {
+public class TracingTests {
+    @Test
+    @org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable(named = "TRACING_TEMPO_SMOKE", matches = "true")
+    void javaMethodSpansReachTempo() throws Exception {
+        String endpoint = System.getenv().getOrDefault("TRACING_SMOKE_OTLP", "http://localhost:4318/v1/traces");
+        String tempo = System.getenv().getOrDefault("TRACING_SMOKE_TEMPO", "http://localhost:3200");
+        var recording = InMemorySpanExporter.create();
+        var httpExporter = io.opentelemetry.exporter.otlp.http.trace.OtlpHttpSpanExporter.builder()
+                .setEndpoint(endpoint).setTimeout(java.time.Duration.ofSeconds(5)).build();
+        var provider = SdkTracerProvider.builder()
+                .setResource(io.opentelemetry.sdk.resources.Resource.create(io.opentelemetry.api.common.Attributes.of(
+                        io.opentelemetry.api.common.AttributeKey.stringKey("service.name"), "lab-java-tracing-verification")))
+                .addSpanProcessor(SimpleSpanProcessor.create(recording))
+                .addSpanProcessor(SimpleSpanProcessor.create(httpExporter)).build();
+        var live = OpenTelemetrySdk.builder().setTracerProvider(provider).build();
+        Spans.install(live);
+        try {
+            var factory = new org.springframework.aop.aspectj.annotation.AspectJProxyFactory(new CoreService());
+            factory.addAspect(new xyz.jasenon.lab.observability.aspect.TracedAspect(
+                    new xyz.jasenon.lab.observability.log.SafeArgumentRenderer(2048, 20, 3)));
+            CoreService proxy = factory.getProxy();
+            Tracing.operation("java.tempo.verification").run(proxy::execute);
+            provider.forceFlush().join(10, java.util.concurrent.TimeUnit.SECONDS);
+            var spans = recording.getFinishedSpanItems();
+            assertThat(spans).hasSize(2);
+            assertThat(spans.get(0).getParentSpanId()).isEqualTo(spans.get(1).getSpanId());
+            String traceId = spans.get(1).getTraceId();
+            var request = java.net.http.HttpRequest.newBuilder(java.net.URI.create(tempo + "/api/traces/" + traceId))
+                    .timeout(java.time.Duration.ofSeconds(5)).header("Accept", "application/json").build();
+            var client = java.net.http.HttpClient.newHttpClient();
+            String body = "";
+            for (int attempt = 0; attempt < 20; attempt++) {
+                var response = client.send(request, java.net.http.HttpResponse.BodyHandlers.ofString());
+                if (response.statusCode() == 200) { body = response.body(); break; }
+                assertThat(response.statusCode()).isEqualTo(404);
+                Thread.sleep(500);
+            }
+            assertThat(body).contains("CoreService.execute", "java.tempo.verification", "code.function");
+            System.out.println("Tempo Java method trace verified: " + traceId);
+        } finally {
+            live.close();
+            Spans.install(sdk);
+        }
+    }
+    @xyz.jasenon.lab.observability.annotation.Traced("core-service")
+    public static class CoreService {
+        @xyz.jasenon.lab.observability.annotation.Traced
+        public String execute() { return MDC.get(TraceContext.USER_ID); }
+    }
+
+    @Test void methodAspectExportsNestedMethodAndRestoresCallerIdentity() {
+        assertThat(CoreService.class.getAnnotation(xyz.jasenon.lab.observability.annotation.Traced.class)).isNotNull();
+        var pointcut = new org.springframework.aop.aspectj.AspectJExpressionPointcut();
+        pointcut.setExpression("@within(xyz.jasenon.lab.observability.annotation.Traced)");
+        assertThat(pointcut.matches(CoreService.class)).isTrue();
+        var factory = new org.springframework.aop.aspectj.annotation.AspectJProxyFactory(new CoreService());
+        factory.addAspect(new xyz.jasenon.lab.observability.aspect.TracedAspect(
+                new xyz.jasenon.lab.observability.log.SafeArgumentRenderer(2048, 20, 3)));
+        assertThat(factory.getAdvisors()).isNotEmpty();
+        CoreService proxy = factory.getProxy();
+        assertThat(org.springframework.aop.support.AopUtils.isAopProxy(proxy)).isTrue();
+        MDC.put(TraceContext.USER_ID, "caller-user");
+        Tracing.operation("http request").run(() -> {
+            assertThat(proxy.execute()).isEqualTo("caller-user");
+            assertThat(MDC.get(TraceContext.USER_ID)).isEqualTo("caller-user");
+        });
+        var spans = exporter.getFinishedSpanItems();
+        assertThat(spans).hasSize(2);
+        assertThat(spans.get(0).getName()).isEqualTo("CoreService.execute");
+        assertThat(spans.get(0).getParentSpanId()).isEqualTo(spans.get(1).getSpanId());
+        assertThat(spans.get(0).getTraceId()).isEqualTo(spans.get(1).getTraceId());
+        assertThat(spans.get(0).getAttributes().get(io.opentelemetry.api.common.AttributeKey.stringKey("code.function"))).isEqualTo("execute");
+    }
     InMemorySpanExporter exporter;
     OpenTelemetrySdk sdk;
     @BeforeEach void setup() {

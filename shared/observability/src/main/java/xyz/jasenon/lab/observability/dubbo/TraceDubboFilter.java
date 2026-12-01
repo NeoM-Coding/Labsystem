@@ -35,6 +35,9 @@ public class TraceDubboFilter implements Filter {
         var span = builder.startSpan();
         span.setAttribute("rpc.system", "dubbo");
         span.setAttribute("rpc.service", invoker.getInterface().getName());
+        span.setAttribute("rpc.method", invocation.getMethodName() == null ? "unknown" : invocation.getMethodName());
+        span.setAttribute("server.address", invoker.getUrl().getHost());
+        span.setAttribute("server.port", invoker.getUrl().getPort());
         try (var scope = Spans.scope(span)) {
             if (consumer) Spans.inject().forEach(invocation::setAttachment);
             Result result = consumer ? invokeConsumer(invoker, invocation) : invokeProvider(invoker, invocation);

@@ -51,6 +51,13 @@ public class AuthClient implements AuthorizationOperations {
     }
 
     public synchronized void updateSchemaVersion() {
+        xyz.jasenon.lab.observability.context.Tracing.operation("permify.schema.list")
+                .attribute("server.address", dependencyAddress)
+                .attribute("auth.tenant", tenantId)
+                .run(this::loadSchemaVersion);
+    }
+
+    private void loadSchemaVersion() {
         SchemaApi api = new SchemaApi(client);
         var body = new SchemaListBody()
                 .pageSize(100L)

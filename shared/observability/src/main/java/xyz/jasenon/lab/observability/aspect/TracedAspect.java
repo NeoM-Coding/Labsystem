@@ -30,10 +30,19 @@ public class TracedAspect {
     }
 
     @Around("@annotation(xyz.jasenon.lab.observability.annotation.Traced) || "
-            + "@within(xyz.jasenon.lab.observability.annotation.Traced)")
+            + "@within(xyz.jasenon.lab.observability.annotation.Traced) || "
+            + "execution(public * xyz.jasenon.lab..service.impl..*(..)) || "
+            + "execution(public * xyz.jasenon.lab..service.*Service*.*(..)) || "
+            + "execution(public * xyz.jasenon.lab.auth.service..*(..)) || "
+            + "execution(public * xyz.jasenon.lab.auth.client.AuthClient*.*(..)) || "
+            + "execution(public * xyz.jasenon.lab.engine.compiler..*(..)) || "
+            + "execution(public * xyz.jasenon.lab.mqtt.client.VisibleLaboratoryScope*.*(..)) || "
+            + "execution(public * xyz.jasenon.lab.mqtt.client.itfc.impl..*(..))")
     public Object trace(ProceedingJoinPoint joinPoint) throws Throwable {
         Method method = resolveMethod(joinPoint);
         return Tracing.operation(method.getDeclaringClass().getSimpleName() + "." + method.getName())
+                .attribute("code.namespace", method.getDeclaringClass().getName())
+                .attribute("code.function", method.getName())
                 .invoke(() -> traceInvocation(joinPoint));
     }
 
@@ -49,6 +58,8 @@ public class TracedAspect {
 
         boolean ownsContext = TraceContext.traceId() == null;
         TraceContext.Scope scope = ownsContext ? TraceContext.open(null, null) : null;
+        String previousUserId = MDC.get(TraceContext.USER_ID);
+        String previousUsername = MDC.get(TraceContext.USERNAME);
         addUserToMdc();
         String operation = traced.value().isBlank()
                 ? method.getDeclaringClass().getSimpleName() + "." + method.getName()
@@ -87,10 +98,15 @@ public class TracedAspect {
                     operation, elapsedMs, error.getClass().getName(), error.getMessage(), error);
             throw error;
         } finally {
-            MDC.remove(TraceContext.USER_ID);
-            MDC.remove(TraceContext.USERNAME);
+            restoreMdc(TraceContext.USER_ID, previousUserId);
+            restoreMdc(TraceContext.USERNAME, previousUsername);
             if (scope != null) scope.close();
         }
+    }
+
+    private static void restoreMdc(String key, String value) {
+        if (value == null) MDC.remove(key);
+        else MDC.put(key, value);
     }
 
     private static Method resolveMethod(ProceedingJoinPoint joinPoint) {

@@ -16,6 +16,40 @@ import java.util.function.Supplier;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class TraceDubboFilterTests {
+    @Test
+    void w3cCarriesClientParentAcrossProviderAndCoreMethod() {
+        var exporter = io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter.create();
+        var provider = io.opentelemetry.sdk.trace.SdkTracerProvider.builder()
+                .addSpanProcessor(io.opentelemetry.sdk.trace.export.SimpleSpanProcessor.create(exporter)).build();
+        var sdk = io.opentelemetry.sdk.OpenTelemetrySdk.builder().setTracerProvider(provider)
+                .setPropagators(io.opentelemetry.context.propagation.ContextPropagators.create(
+                        io.opentelemetry.api.trace.propagation.W3CTraceContextPropagator.getInstance())).build();
+        xyz.jasenon.lab.observability.context.Spans.install(sdk);
+        try {
+            RpcInvocation invocation = new RpcInvocation();
+            invocation.setMethodName("syncSend");
+            var server = invoker("provider", () -> {
+                xyz.jasenon.lab.observability.context.Tracing.operation("CoreService.syncSend").run(() -> {});
+                return new AppResponse();
+            });
+            var client = invoker("consumer", () -> {
+                try (var detached = io.opentelemetry.context.Context.root().makeCurrent()) {
+                    return filter.invoke(server, invocation);
+                }
+            });
+            xyz.jasenon.lab.observability.context.Tracing.operation("http request")
+                    .run(() -> filter.invoke(client, invocation));
+            var spans = exporter.getFinishedSpanItems();
+            assertThat(spans).hasSize(4);
+            assertThat(spans.stream().map(span -> span.getTraceId()).distinct().count()).isEqualTo(1);
+            assertThat(spans.get(0).getParentSpanId()).isEqualTo(spans.get(1).getSpanId());
+            assertThat(spans.get(1).getParentSpanId()).isEqualTo(spans.get(2).getSpanId());
+            assertThat(spans.get(2).getParentSpanId()).isEqualTo(spans.get(3).getSpanId());
+        } finally {
+            sdk.close();
+            xyz.jasenon.lab.observability.context.Spans.install(io.opentelemetry.api.OpenTelemetry.noop());
+        }
+    }
 
     private final TraceDubboFilter filter = new TraceDubboFilter();
 

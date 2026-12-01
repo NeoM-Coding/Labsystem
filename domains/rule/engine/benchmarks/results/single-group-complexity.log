@@ -1,0 +1,719 @@
+# JMH version: 1.37
+# VM version: JDK 17.0.18, OpenJDK 64-Bit Server VM, 17.0.18+0
+# VM invoker: /opt/homebrew/Cellar/openjdk@17/17.0.18/libexec/openjdk.jdk/Contents/Home/bin/java
+# VM options: -Xms256m -Xmx256m
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: bench.MultiConditionGroupBenchmark.processEvent
+# Parameters: (conditions = 8, eventKind = DEVICE, groups = 1)
+
+# Run progress: 0.00% complete, ETA 00:01:36
+# Fork: 1 of 2
+# Warmup Iteration   1: 2812958.980 ops/s
+# Warmup Iteration   2: 3291130.349 ops/s
+# Warmup Iteration   3: 3428373.050 ops/s
+Iteration   1: 3434265.811 ops/s
+                 gc.alloc.rate:      3536.350 MB/sec
+                 gc.alloc.rate.norm: 1080.002 B/op
+                 gc.count:           24.000 counts
+                 gc.time:            7.000 ms
+
+Iteration   2: 3001617.566 ops/s
+                 gc.alloc.rate:      3090.858 MB/sec
+                 gc.alloc.rate.norm: 1080.002 B/op
+                 gc.count:           20.000 counts
+                 gc.time:            7.000 ms
+
+Iteration   3: 3439591.027 ops/s
+                 gc.alloc.rate:      3542.182 MB/sec
+                 gc.alloc.rate.norm: 1080.002 B/op
+                 gc.count:           24.000 counts
+                 gc.time:            8.000 ms
+
+Iteration   4: 3412629.504 ops/s
+                 gc.alloc.rate:      3513.964 MB/sec
+                 gc.alloc.rate.norm: 1080.002 B/op
+                 gc.count:           23.000 counts
+                 gc.time:            7.000 ms
+
+Iteration   5: 3320822.721 ops/s
+                 gc.alloc.rate:      3418.951 MB/sec
+                 gc.alloc.rate.norm: 1080.002 B/op
+                 gc.count:           22.000 counts
+                 gc.time:            8.000 ms
+
+
+# Run progress: 8.33% complete, ETA 00:01:30
+# Fork: 2 of 2
+# Warmup Iteration   1: 3239444.056 ops/s
+# Warmup Iteration   2: 3760700.016 ops/s
+# Warmup Iteration   3: 3615392.034 ops/s
+Iteration   1: 3747342.725 ops/s
+                 gc.alloc.rate:      3859.049 MB/sec
+                 gc.alloc.rate.norm: 1080.002 B/op
+                 gc.count:           25.000 counts
+                 gc.time:            8.000 ms
+
+Iteration   2: 3553586.989 ops/s
+                 gc.alloc.rate:      3659.315 MB/sec
+                 gc.alloc.rate.norm: 1080.002 B/op
+                 gc.count:           25.000 counts
+                 gc.time:            9.000 ms
+
+Iteration   3: 2803069.679 ops/s
+                 gc.alloc.rate:      2886.295 MB/sec
+                 gc.alloc.rate.norm: 1080.002 B/op
+                 gc.count:           19.000 counts
+                 gc.time:            6.000 ms
+
+Iteration   4: 2984655.467 ops/s
+                 gc.alloc.rate:      3067.005 MB/sec
+                 gc.alloc.rate.norm: 1080.002 B/op
+                 gc.count:           20.000 counts
+                 gc.time:            8.000 ms
+
+Iteration   5: 3782482.442 ops/s
+                 gc.alloc.rate:      3894.520 MB/sec
+                 gc.alloc.rate.norm: 1080.002 B/op
+                 gc.count:           26.000 counts
+                 gc.time:            8.000 ms
+
+
+
+Result "bench.MultiConditionGroupBenchmark.processEvent":
+  3348006.393 ±(99.9%) 493824.787 ops/s [Average]
+  (min, avg, max) = (2803069.679, 3348006.393, 3782482.442), stdev = 326634.521
+  CI (99.9%): [2854181.606, 3841831.180] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.alloc.rate":
+  3446.849 ±(99.9%) 509.733 MB/sec [Average]
+  (min, avg, max) = (2886.295, 3446.849, 3894.520), stdev = 337.157
+  CI (99.9%): [2937.116, 3956.582] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.alloc.rate.norm":
+  1080.002 ±(99.9%) 0.001 B/op [Average]
+  (min, avg, max) = (1080.002, 1080.002, 1080.002), stdev = 0.001
+  CI (99.9%): [1080.002, 1080.002] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.count":
+  228.000 ±(99.9%) 0.001 counts [Sum]
+  (min, avg, max) = (19.000, 22.800, 26.000), stdev = 2.440
+  CI (99.9%): [228.000, 228.000] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.time":
+  76.000 ±(99.9%) 0.001 ms [Sum]
+  (min, avg, max) = (6.000, 7.600, 9.000), stdev = 0.843
+  CI (99.9%): [76.000, 76.000] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 17.0.18, OpenJDK 64-Bit Server VM, 17.0.18+0
+# VM invoker: /opt/homebrew/Cellar/openjdk@17/17.0.18/libexec/openjdk.jdk/Contents/Home/bin/java
+# VM options: -Xms256m -Xmx256m
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: bench.MultiConditionGroupBenchmark.processEvent
+# Parameters: (conditions = 8, eventKind = TIME_WINDOW, groups = 1)
+
+# Run progress: 16.67% complete, ETA 00:01:22
+# Fork: 1 of 2
+# Warmup Iteration   1: 5523320.221 ops/s
+# Warmup Iteration   2: 6124083.028 ops/s
+# Warmup Iteration   3: 6217278.494 ops/s
+Iteration   1: 6205794.482 ops/s
+                 gc.alloc.rate:      7479.270 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           50.000 counts
+                 gc.time:            15.000 ms
+
+Iteration   2: 5251284.503 ops/s
+                 gc.alloc.rate:      6329.127 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           41.000 counts
+                 gc.time:            17.000 ms
+
+Iteration   3: 6088843.380 ops/s
+                 gc.alloc.rate:      7338.738 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           49.000 counts
+                 gc.time:            15.000 ms
+
+Iteration   4: 6184225.330 ops/s
+                 gc.alloc.rate:      7453.675 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           49.000 counts
+                 gc.time:            15.000 ms
+
+Iteration   5: 6222666.013 ops/s
+                 gc.alloc.rate:      7499.271 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           50.000 counts
+                 gc.time:            15.000 ms
+
+
+# Run progress: 25.00% complete, ETA 00:01:13
+# Fork: 2 of 2
+# Warmup Iteration   1: 5687661.927 ops/s
+# Warmup Iteration   2: 6240373.418 ops/s
+# Warmup Iteration   3: 6139244.787 ops/s
+Iteration   1: 6152484.842 ops/s
+                 gc.alloc.rate:      7408.730 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           49.000 counts
+                 gc.time:            16.000 ms
+
+Iteration   2: 5672147.415 ops/s
+                 gc.alloc.rate:      6836.450 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           46.000 counts
+                 gc.time:            22.000 ms
+
+Iteration   3: 6134032.522 ops/s
+                 gc.alloc.rate:      7392.384 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           49.000 counts
+                 gc.time:            16.000 ms
+
+Iteration   4: 5971865.852 ops/s
+                 gc.alloc.rate:      7194.594 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           47.000 counts
+                 gc.time:            18.000 ms
+
+Iteration   5: 6227876.622 ops/s
+                 gc.alloc.rate:      7505.374 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           50.000 counts
+                 gc.time:            14.000 ms
+
+
+
+Result "bench.MultiConditionGroupBenchmark.processEvent":
+  6011122.096 ±(99.9%) 476634.705 ops/s [Average]
+  (min, avg, max) = (5251284.503, 6011122.096, 6227876.622), stdev = 315264.346
+  CI (99.9%): [5534487.391, 6487756.801] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.alloc.rate":
+  7243.761 ±(99.9%) 573.810 MB/sec [Average]
+  (min, avg, max) = (6329.127, 7243.761, 7505.374), stdev = 379.540
+  CI (99.9%): [6669.951, 7817.571] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.alloc.rate.norm":
+  1264.001 ±(99.9%) 0.001 B/op [Average]
+  (min, avg, max) = (1264.001, 1264.001, 1264.001), stdev = 0.001
+  CI (99.9%): [1264.001, 1264.001] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.count":
+  480.000 ±(99.9%) 0.001 counts [Sum]
+  (min, avg, max) = (41.000, 48.000, 50.000), stdev = 2.789
+  CI (99.9%): [480.000, 480.000] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.time":
+  163.000 ±(99.9%) 0.001 ms [Sum]
+  (min, avg, max) = (14.000, 16.300, 22.000), stdev = 2.312
+  CI (99.9%): [163.000, 163.000] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 17.0.18, OpenJDK 64-Bit Server VM, 17.0.18+0
+# VM invoker: /opt/homebrew/Cellar/openjdk@17/17.0.18/libexec/openjdk.jdk/Contents/Home/bin/java
+# VM options: -Xms256m -Xmx256m
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: bench.MultiConditionGroupBenchmark.processEvent
+# Parameters: (conditions = 32, eventKind = DEVICE, groups = 1)
+
+# Run progress: 33.33% complete, ETA 00:01:05
+# Fork: 1 of 2
+# Warmup Iteration   1: 2775609.389 ops/s
+# Warmup Iteration   2: 3100209.686 ops/s
+# Warmup Iteration   3: 3146427.148 ops/s
+Iteration   1: 3128169.894 ops/s
+                 gc.alloc.rate:      3149.822 MB/sec
+                 gc.alloc.rate.norm: 1056.002 B/op
+                 gc.count:           20.000 counts
+                 gc.time:            6.000 ms
+
+Iteration   2: 3122943.975 ops/s
+                 gc.alloc.rate:      3144.644 MB/sec
+                 gc.alloc.rate.norm: 1056.002 B/op
+                 gc.count:           21.000 counts
+                 gc.time:            7.000 ms
+
+Iteration   3: 3129685.349 ops/s
+                 gc.alloc.rate:      3151.376 MB/sec
+                 gc.alloc.rate.norm: 1056.002 B/op
+                 gc.count:           21.000 counts
+                 gc.time:            6.000 ms
+
+Iteration   4: 3061303.670 ops/s
+                 gc.alloc.rate:      3082.553 MB/sec
+                 gc.alloc.rate.norm: 1056.002 B/op
+                 gc.count:           20.000 counts
+                 gc.time:            7.000 ms
+
+Iteration   5: 3051099.655 ops/s
+                 gc.alloc.rate:      3071.917 MB/sec
+                 gc.alloc.rate.norm: 1056.002 B/op
+                 gc.count:           21.000 counts
+                 gc.time:            7.000 ms
+
+
+# Run progress: 41.67% complete, ETA 00:00:57
+# Fork: 2 of 2
+# Warmup Iteration   1: 2594408.937 ops/s
+# Warmup Iteration   2: 3031446.168 ops/s
+# Warmup Iteration   3: 3064321.000 ops/s
+Iteration   1: 2551483.897 ops/s
+                 gc.alloc.rate:      2568.021 MB/sec
+                 gc.alloc.rate.norm: 1056.002 B/op
+                 gc.count:           17.000 counts
+                 gc.time:            6.000 ms
+
+Iteration   2: 2920658.301 ops/s
+                 gc.alloc.rate:      2939.981 MB/sec
+                 gc.alloc.rate.norm: 1056.002 B/op
+                 gc.count:           20.000 counts
+                 gc.time:            7.000 ms
+
+Iteration   3: 3038644.427 ops/s
+                 gc.alloc.rate:      3059.682 MB/sec
+                 gc.alloc.rate.norm: 1056.002 B/op
+                 gc.count:           20.000 counts
+                 gc.time:            6.000 ms
+
+Iteration   4: 3037995.679 ops/s
+                 gc.alloc.rate:      3059.060 MB/sec
+                 gc.alloc.rate.norm: 1056.002 B/op
+                 gc.count:           20.000 counts
+                 gc.time:            6.000 ms
+
+Iteration   5: 3059212.288 ops/s
+                 gc.alloc.rate:      3080.023 MB/sec
+                 gc.alloc.rate.norm: 1056.002 B/op
+                 gc.count:           21.000 counts
+                 gc.time:            6.000 ms
+
+
+
+Result "bench.MultiConditionGroupBenchmark.processEvent":
+  3010119.713 ±(99.9%) 260700.406 ops/s [Average]
+  (min, avg, max) = (2551483.897, 3010119.713, 3129685.349), stdev = 172437.177
+  CI (99.9%): [2749419.308, 3270820.119] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.alloc.rate":
+  3030.708 ±(99.9%) 263.072 MB/sec [Average]
+  (min, avg, max) = (2568.021, 3030.708, 3151.376), stdev = 174.006
+  CI (99.9%): [2767.636, 3293.780] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.alloc.rate.norm":
+  1056.002 ±(99.9%) 0.001 B/op [Average]
+  (min, avg, max) = (1056.002, 1056.002, 1056.002), stdev = 0.001
+  CI (99.9%): [1056.002, 1056.002] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.count":
+  201.000 ±(99.9%) 0.001 counts [Sum]
+  (min, avg, max) = (17.000, 20.100, 21.000), stdev = 1.197
+  CI (99.9%): [201.000, 201.000] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.time":
+  64.000 ±(99.9%) 0.001 ms [Sum]
+  (min, avg, max) = (6.000, 6.400, 7.000), stdev = 0.516
+  CI (99.9%): [64.000, 64.000] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 17.0.18, OpenJDK 64-Bit Server VM, 17.0.18+0
+# VM invoker: /opt/homebrew/Cellar/openjdk@17/17.0.18/libexec/openjdk.jdk/Contents/Home/bin/java
+# VM options: -Xms256m -Xmx256m
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: bench.MultiConditionGroupBenchmark.processEvent
+# Parameters: (conditions = 32, eventKind = TIME_WINDOW, groups = 1)
+
+# Run progress: 50.00% complete, ETA 00:00:49
+# Fork: 1 of 2
+# Warmup Iteration   1: 5464887.176 ops/s
+# Warmup Iteration   2: 4427084.551 ops/s
+# Warmup Iteration   3: 6001241.887 ops/s
+Iteration   1: 6050757.639 ops/s
+                 gc.alloc.rate:      7292.612 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           49.000 counts
+                 gc.time:            15.000 ms
+
+Iteration   2: 6109569.741 ops/s
+                 gc.alloc.rate:      7363.591 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           48.000 counts
+                 gc.time:            14.000 ms
+
+Iteration   3: 6103937.295 ops/s
+                 gc.alloc.rate:      7356.926 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           49.000 counts
+                 gc.time:            15.000 ms
+
+Iteration   4: 6084174.127 ops/s
+                 gc.alloc.rate:      7333.230 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           49.000 counts
+                 gc.time:            14.000 ms
+
+Iteration   5: 6048922.536 ops/s
+                 gc.alloc.rate:      7285.567 MB/sec
+                 gc.alloc.rate.norm: 1263.259 B/op
+                 gc.count:           48.000 counts
+                 gc.time:            14.000 ms
+
+
+# Run progress: 58.33% complete, ETA 00:00:41
+# Fork: 2 of 2
+# Warmup Iteration   1: 5470056.870 ops/s
+# Warmup Iteration   2: 6118677.508 ops/s
+# Warmup Iteration   3: 6077304.566 ops/s
+Iteration   1: 5764089.544 ops/s
+                 gc.alloc.rate:      6946.519 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           46.000 counts
+                 gc.time:            15.000 ms
+
+Iteration   2: 6073612.487 ops/s
+                 gc.alloc.rate:      7320.467 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           49.000 counts
+                 gc.time:            15.000 ms
+
+Iteration   3: 6062172.624 ops/s
+                 gc.alloc.rate:      7306.594 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           48.000 counts
+                 gc.time:            16.000 ms
+
+Iteration   4: 6081551.265 ops/s
+                 gc.alloc.rate:      7330.007 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           48.000 counts
+                 gc.time:            14.000 ms
+
+Iteration   5: 6023826.187 ops/s
+                 gc.alloc.rate:      7259.418 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           48.000 counts
+                 gc.time:            14.000 ms
+
+
+
+Result "bench.MultiConditionGroupBenchmark.processEvent":
+  6040261.345 ±(99.9%) 151864.576 ops/s [Average]
+  (min, avg, max) = (5764089.544, 6040261.345, 6109569.741), stdev = 100449.014
+  CI (99.9%): [5888396.769, 6192125.920] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.alloc.rate":
+  7279.493 ±(99.9%) 183.376 MB/sec [Average]
+  (min, avg, max) = (6946.519, 7279.493, 7363.591), stdev = 121.292
+  CI (99.9%): [7096.117, 7462.869] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.alloc.rate.norm":
+  1263.927 ±(99.9%) 0.355 B/op [Average]
+  (min, avg, max) = (1263.259, 1263.927, 1264.001), stdev = 0.235
+  CI (99.9%): [1263.572, 1264.281] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.count":
+  482.000 ±(99.9%) 0.001 counts [Sum]
+  (min, avg, max) = (46.000, 48.200, 49.000), stdev = 0.919
+  CI (99.9%): [482.000, 482.000] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.time":
+  146.000 ±(99.9%) 0.001 ms [Sum]
+  (min, avg, max) = (14.000, 14.600, 16.000), stdev = 0.699
+  CI (99.9%): [146.000, 146.000] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 17.0.18, OpenJDK 64-Bit Server VM, 17.0.18+0
+# VM invoker: /opt/homebrew/Cellar/openjdk@17/17.0.18/libexec/openjdk.jdk/Contents/Home/bin/java
+# VM options: -Xms256m -Xmx256m
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: bench.MultiConditionGroupBenchmark.processEvent
+# Parameters: (conditions = 128, eventKind = DEVICE, groups = 1)
+
+# Run progress: 66.67% complete, ETA 00:00:32
+# Fork: 1 of 2
+# Warmup Iteration   1: 1598218.387 ops/s
+# Warmup Iteration   2: 1813126.081 ops/s
+# Warmup Iteration   3: 1680200.081 ops/s
+Iteration   1: 1832381.019 ops/s
+                 gc.alloc.rate:      1845.080 MB/sec
+                 gc.alloc.rate.norm: 1056.003 B/op
+                 gc.count:           13.000 counts
+                 gc.time:            4.000 ms
+
+Iteration   2: 1728736.403 ops/s
+                 gc.alloc.rate:      1740.649 MB/sec
+                 gc.alloc.rate.norm: 1056.003 B/op
+                 gc.count:           11.000 counts
+                 gc.time:            4.000 ms
+
+Iteration   3: 1774535.252 ops/s
+                 gc.alloc.rate:      1786.535 MB/sec
+                 gc.alloc.rate.norm: 1056.003 B/op
+                 gc.count:           12.000 counts
+                 gc.time:            4.000 ms
+
+Iteration   4: 1844210.028 ops/s
+                 gc.alloc.rate:      1857.043 MB/sec
+                 gc.alloc.rate.norm: 1056.003 B/op
+                 gc.count:           12.000 counts
+                 gc.time:            3.000 ms
+
+Iteration   5: 1834620.886 ops/s
+                 gc.alloc.rate:      1847.198 MB/sec
+                 gc.alloc.rate.norm: 1056.004 B/op
+                 gc.count:           12.000 counts
+                 gc.time:            4.000 ms
+
+
+# Run progress: 75.00% complete, ETA 00:00:24
+# Fork: 2 of 2
+# Warmup Iteration   1: 1645589.813 ops/s
+# Warmup Iteration   2: 1842863.461 ops/s
+# Warmup Iteration   3: 1839352.173 ops/s
+Iteration   1: 1831810.246 ops/s
+                 gc.alloc.rate:      1886.396 MB/sec
+                 gc.alloc.rate.norm: 1080.003 B/op
+                 gc.count:           12.000 counts
+                 gc.time:            4.000 ms
+
+Iteration   2: 1723688.983 ops/s
+                 gc.alloc.rate:      1775.116 MB/sec
+                 gc.alloc.rate.norm: 1080.003 B/op
+                 gc.count:           12.000 counts
+                 gc.time:            5.000 ms
+
+Iteration   3: 1848989.322 ops/s
+                 gc.alloc.rate:      1904.119 MB/sec
+                 gc.alloc.rate.norm: 1080.003 B/op
+                 gc.count:           12.000 counts
+                 gc.time:            3.000 ms
+
+Iteration   4: 1764927.363 ops/s
+                 gc.alloc.rate:      1817.525 MB/sec
+                 gc.alloc.rate.norm: 1080.003 B/op
+                 gc.count:           12.000 counts
+                 gc.time:            4.000 ms
+
+Iteration   5: 1568127.110 ops/s
+                 gc.alloc.rate:      1476.469 MB/sec
+                 gc.alloc.rate.norm: 1080.004 B/op
+                 gc.count:           11.000 counts
+                 gc.time:            4.000 ms
+
+
+
+Result "bench.MultiConditionGroupBenchmark.processEvent":
+  1775202.661 ±(99.9%) 131424.264 ops/s [Average]
+  (min, avg, max) = (1568127.110, 1775202.661, 1848989.322), stdev = 86929.013
+  CI (99.9%): [1643778.397, 1906626.925] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.alloc.rate":
+  1793.613 ±(99.9%) 184.967 MB/sec [Average]
+  (min, avg, max) = (1476.469, 1793.613, 1904.119), stdev = 122.344
+  CI (99.9%): [1608.646, 1978.580] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.alloc.rate.norm":
+  1068.003 ±(99.9%) 19.124 B/op [Average]
+  (min, avg, max) = (1056.003, 1068.003, 1080.004), stdev = 12.649
+  CI (99.9%): [1048.880, 1087.127] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.count":
+  119.000 ±(99.9%) 0.001 counts [Sum]
+  (min, avg, max) = (11.000, 11.900, 13.000), stdev = 0.568
+  CI (99.9%): [119.000, 119.000] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.time":
+  39.000 ±(99.9%) 0.001 ms [Sum]
+  (min, avg, max) = (3.000, 3.900, 5.000), stdev = 0.568
+  CI (99.9%): [39.000, 39.000] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 17.0.18, OpenJDK 64-Bit Server VM, 17.0.18+0
+# VM invoker: /opt/homebrew/Cellar/openjdk@17/17.0.18/libexec/openjdk.jdk/Contents/Home/bin/java
+# VM options: -Xms256m -Xmx256m
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: bench.MultiConditionGroupBenchmark.processEvent
+# Parameters: (conditions = 128, eventKind = TIME_WINDOW, groups = 1)
+
+# Run progress: 83.33% complete, ETA 00:00:16
+# Fork: 1 of 2
+# Warmup Iteration   1: 5111162.236 ops/s
+# Warmup Iteration   2: 5907125.346 ops/s
+# Warmup Iteration   3: 5991847.223 ops/s
+Iteration   1: 5982654.072 ops/s
+                 gc.alloc.rate:      7210.451 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           48.000 counts
+                 gc.time:            14.000 ms
+
+Iteration   2: 5939238.218 ops/s
+                 gc.alloc.rate:      7158.557 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           47.000 counts
+                 gc.time:            15.000 ms
+
+Iteration   3: 5932448.465 ops/s
+                 gc.alloc.rate:      7150.180 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           48.000 counts
+                 gc.time:            14.000 ms
+
+Iteration   4: 5943606.575 ops/s
+                 gc.alloc.rate:      7163.717 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           47.000 counts
+                 gc.time:            14.000 ms
+
+Iteration   5: 5982049.175 ops/s
+                 gc.alloc.rate:      7209.118 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           48.000 counts
+                 gc.time:            15.000 ms
+
+
+# Run progress: 91.67% complete, ETA 00:00:08
+# Fork: 2 of 2
+# Warmup Iteration   1: 5138129.459 ops/s
+# Warmup Iteration   2: 6218898.067 ops/s
+# Warmup Iteration   3: 6178134.603 ops/s
+Iteration   1: 6196924.270 ops/s
+                 gc.alloc.rate:      7468.884 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           50.000 counts
+                 gc.time:            15.000 ms
+
+Iteration   2: 6174790.139 ops/s
+                 gc.alloc.rate:      7442.366 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           49.000 counts
+                 gc.time:            14.000 ms
+
+Iteration   3: 6198337.545 ops/s
+                 gc.alloc.rate:      7470.608 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           49.000 counts
+                 gc.time:            14.000 ms
+
+Iteration   4: 6180435.422 ops/s
+                 gc.alloc.rate:      7449.300 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           50.000 counts
+                 gc.time:            16.000 ms
+
+Iteration   5: 6166830.894 ops/s
+                 gc.alloc.rate:      7431.861 MB/sec
+                 gc.alloc.rate.norm: 1264.001 B/op
+                 gc.count:           49.000 counts
+                 gc.time:            14.000 ms
+
+
+
+Result "bench.MultiConditionGroupBenchmark.processEvent":
+  6069731.477 ±(99.9%) 183435.763 ops/s [Average]
+  (min, avg, max) = (5932448.465, 6069731.477, 6198337.545), stdev = 121331.400
+  CI (99.9%): [5886295.714, 6253167.241] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.alloc.rate":
+  7315.504 ±(99.9%) 221.094 MB/sec [Average]
+  (min, avg, max) = (7150.180, 7315.504, 7470.608), stdev = 146.240
+  CI (99.9%): [7094.411, 7536.598] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.alloc.rate.norm":
+  1264.001 ±(99.9%) 0.001 B/op [Average]
+  (min, avg, max) = (1264.001, 1264.001, 1264.001), stdev = 0.001
+  CI (99.9%): [1264.001, 1264.001] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.count":
+  485.000 ±(99.9%) 0.001 counts [Sum]
+  (min, avg, max) = (47.000, 48.500, 50.000), stdev = 1.080
+  CI (99.9%): [485.000, 485.000] (assumes normal distribution)
+
+Secondary result "bench.MultiConditionGroupBenchmark.processEvent:gc.time":
+  145.000 ±(99.9%) 0.001 ms [Sum]
+  (min, avg, max) = (14.000, 14.500, 16.000), stdev = 0.707
+  CI (99.9%): [145.000, 145.000] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:01:38
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark                                                     (conditions)  (eventKind)  (groups)   Mode  Cnt        Score        Error   Units
+MultiConditionGroupBenchmark.processEvent                                8       DEVICE         1  thrpt   10  3348006.393 ± 493824.787   ops/s
+MultiConditionGroupBenchmark.processEvent:gc.alloc.rate                  8       DEVICE         1  thrpt   10     3446.849 ±    509.733  MB/sec
+MultiConditionGroupBenchmark.processEvent:gc.alloc.rate.norm             8       DEVICE         1  thrpt   10     1080.002 ±      0.001    B/op
+MultiConditionGroupBenchmark.processEvent:gc.count                       8       DEVICE         1  thrpt   10      228.000               counts
+MultiConditionGroupBenchmark.processEvent:gc.time                        8       DEVICE         1  thrpt   10       76.000                   ms
+MultiConditionGroupBenchmark.processEvent                                8  TIME_WINDOW         1  thrpt   10  6011122.096 ± 476634.705   ops/s
+MultiConditionGroupBenchmark.processEvent:gc.alloc.rate                  8  TIME_WINDOW         1  thrpt   10     7243.761 ±    573.810  MB/sec
+MultiConditionGroupBenchmark.processEvent:gc.alloc.rate.norm             8  TIME_WINDOW         1  thrpt   10     1264.001 ±      0.001    B/op
+MultiConditionGroupBenchmark.processEvent:gc.count                       8  TIME_WINDOW         1  thrpt   10      480.000               counts
+MultiConditionGroupBenchmark.processEvent:gc.time                        8  TIME_WINDOW         1  thrpt   10      163.000                   ms
+MultiConditionGroupBenchmark.processEvent                               32       DEVICE         1  thrpt   10  3010119.713 ± 260700.406   ops/s
+MultiConditionGroupBenchmark.processEvent:gc.alloc.rate                 32       DEVICE         1  thrpt   10     3030.708 ±    263.072  MB/sec
+MultiConditionGroupBenchmark.processEvent:gc.alloc.rate.norm            32       DEVICE         1  thrpt   10     1056.002 ±      0.001    B/op
+MultiConditionGroupBenchmark.processEvent:gc.count                      32       DEVICE         1  thrpt   10      201.000               counts
+MultiConditionGroupBenchmark.processEvent:gc.time                       32       DEVICE         1  thrpt   10       64.000                   ms
+MultiConditionGroupBenchmark.processEvent                               32  TIME_WINDOW         1  thrpt   10  6040261.345 ± 151864.576   ops/s
+MultiConditionGroupBenchmark.processEvent:gc.alloc.rate                 32  TIME_WINDOW         1  thrpt   10     7279.493 ±    183.376  MB/sec
+MultiConditionGroupBenchmark.processEvent:gc.alloc.rate.norm            32  TIME_WINDOW         1  thrpt   10     1263.927 ±      0.355    B/op
+MultiConditionGroupBenchmark.processEvent:gc.count                      32  TIME_WINDOW         1  thrpt   10      482.000               counts
+MultiConditionGroupBenchmark.processEvent:gc.time                       32  TIME_WINDOW         1  thrpt   10      146.000                   ms
+MultiConditionGroupBenchmark.processEvent                              128       DEVICE         1  thrpt   10  1775202.661 ± 131424.264   ops/s
+MultiConditionGroupBenchmark.processEvent:gc.alloc.rate                128       DEVICE         1  thrpt   10     1793.613 ±    184.967  MB/sec
+MultiConditionGroupBenchmark.processEvent:gc.alloc.rate.norm           128       DEVICE         1  thrpt   10     1068.003 ±     19.124    B/op
+MultiConditionGroupBenchmark.processEvent:gc.count                     128       DEVICE         1  thrpt   10      119.000               counts
+MultiConditionGroupBenchmark.processEvent:gc.time                      128       DEVICE         1  thrpt   10       39.000                   ms
+MultiConditionGroupBenchmark.processEvent                              128  TIME_WINDOW         1  thrpt   10  6069731.477 ± 183435.763   ops/s
+MultiConditionGroupBenchmark.processEvent:gc.alloc.rate                128  TIME_WINDOW         1  thrpt   10     7315.504 ±    221.094  MB/sec
+MultiConditionGroupBenchmark.processEvent:gc.alloc.rate.norm           128  TIME_WINDOW         1  thrpt   10     1264.001 ±      0.001    B/op
+MultiConditionGroupBenchmark.processEvent:gc.count                     128  TIME_WINDOW         1  thrpt   10      485.000               counts
+MultiConditionGroupBenchmark.processEvent:gc.time                      128  TIME_WINDOW         1  thrpt   10      145.000                   ms
+
+Benchmark result is saved to /Users/Zhuanz/Desktop/lab-system-all/lab-system-cloud/domains/rule/engine/benchmarks/results/single-group-complexity.json

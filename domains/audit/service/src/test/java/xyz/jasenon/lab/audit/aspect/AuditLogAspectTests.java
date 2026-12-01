@@ -58,7 +58,18 @@ class AuditLogAspectTests {
         return factory.getProxy();
     }
 
+    @Test
+    void doesNotAuditRejectedRpcOutcomeAsSuccessfulMutation() {
+        UserContextHolder.set(UserContext.builder().userId("u-1").build());
+        assertThat(proxy().reject(new SampleEvent("1")).successful()).isFalse();
+        assertThat(store.events).isEmpty();
+    }
+
     static class SampleService {
+        @Audited("sample.reject")
+        public xyz.jasenon.lab.common.rpc.RpcResult<Void> reject(SampleEvent event) {
+            return xyz.jasenon.lab.common.rpc.RpcResult.rejected(xyz.jasenon.lab.common.error.ErrorCode.PERMISSION_DENIED);
+        }
         @Audited("sample.change")
         public String change(SampleEvent first, String ignored, SampleEvent second) {
             return "ok";

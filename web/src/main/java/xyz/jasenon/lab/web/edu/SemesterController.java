@@ -36,40 +36,33 @@ public class SemesterController {
 
     @GetMapping
     @Operation(summary = "查询学期", description = "按名称关键字查询学期，结果按开始日期倒序排列。")
-    public DiyResponseEntity<R<List<SemesterView>>> list(
+    public DiyResponseEntity<R<Object>> list(
             @RequestParam(required = false) String keyword
     ) {
-        return DiyResponseEntity.of(R.success(
-                RpcClient.call(() -> semesterService.list(new SemesterListQuery(keyword)))
-        ));
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> semesterService.list(new SemesterListQuery(keyword))));
     }
 
     @PostMapping
     @Operation(summary = "创建学期", description = "学期名称格式必须为 YYYY-YYYY 第N学期，开始日期必须早于结束日期。")
-    public DiyResponseEntity<R<SemesterView>> create(@RequestBody SemesterCreate command) {
-        return DiyResponseEntity.of(R.success(
-                RpcClient.call(() -> semesterService.create(command))
-        ));
+    public DiyResponseEntity<R<Object>> create(@RequestBody SemesterCreate command) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> semesterService.create(command)));
     }
 
     @PutMapping("/{semesterId}")
     @Operation(summary = "修改学期", description = "修改学期后会同步刷新已有课表中的学期冗余快照。")
-    public DiyResponseEntity<R<SemesterView>> update(
+    public DiyResponseEntity<R<Object>> update(
             @PathVariable String semesterId,
             @RequestBody SemesterUpdate command
     ) {
         SemesterUpdate downstream = new SemesterUpdate(
                 semesterId, command.name(), command.startDate(), command.endDate()
         );
-        return DiyResponseEntity.of(R.success(
-                RpcClient.call(() -> semesterService.update(downstream))
-        ));
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> semesterService.update(downstream)));
     }
 
     @DeleteMapping("/{semesterId}")
     @Operation(summary = "删除学期", description = "学期存在课表时拒绝删除，必须先清理相关课表。")
-    public DiyResponseEntity<R<Void>> delete(@PathVariable String semesterId) {
-        RpcClient.run(() -> semesterService.delete(new SemesterDelete(semesterId)));
-        return DiyResponseEntity.of(R.success());
+    public DiyResponseEntity<R<Object>> delete(@PathVariable String semesterId) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> semesterService.delete(new SemesterDelete(semesterId))));
     }
 }

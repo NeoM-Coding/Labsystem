@@ -17,6 +17,23 @@ public final class RpcClient {
     private RpcClient() {
     }
 
+    /** Preserve business outcomes; only a real transport failure is normalized here. */
+    public static <T> RpcResult<T> outcome(Supplier<RpcResult<T>> invocation) {
+        try {
+            RpcResult<T> result = invocation.get();
+            if (result == null || result.error() != null && (result.error().code() < 100000
+                    || result.error().code() > 999999 || result.error().status() < 400
+                    || result.error().status() > 599 || result.error().type() == null)) {
+                var code = ErrorCode.INVALID_RPC_RESPONSE;
+                return RpcResult.failure(new RpcError(code.code(), code.type(), code.httpStatus(),
+                        code.message(), xyz.jasenon.lab.observability.context.TraceContext.traceId()));
+            }
+            return result;
+        } catch (RpcException exception) {
+            return RpcResult.failure(RpcErrors.from(exception));
+        }
+    }
+
     public static <T> T call(Supplier<RpcResult<T>> invocation) {
         final RpcResult<T> result;
         try {

@@ -42,10 +42,9 @@ public class UserController {
                     + "需要 app:global 的 list_user 权限，该权限由 user_manager、user_viewer 或 super_admin 授予。"
                     + "响应不会包含密码。"
     )
-    public DiyResponseEntity<R<List<User>>> list(
+    public DiyResponseEntity<R<Object>> list(
             @RequestParam(required = false) String keyword) {
-        List<User> users = RpcClient.call(() -> userService.list(new UserListQuery(keyword)));
-        return DiyResponseEntity.of(R.success(users));
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> userService.list(new UserListQuery(keyword))));
     }
 
     @GetMapping("/{userId}/permissions")
@@ -55,30 +54,28 @@ public class UserController {
                     + "需要 app:global 的 list_user_permissions 权限，"
                     + "该权限仅由 user_manager 或 super_admin 授予。"
     )
-    public DiyResponseEntity<R<List<String>>> permissions(@PathVariable String userId) {
-        List<String> permissions = RpcClient.call(
+    public DiyResponseEntity<R<Object>> permissions(@PathVariable String userId) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(
                 () -> userService.listPermissions(new UserPermissionQuery(userId))
-        );
-        return DiyResponseEntity.of(R.success(permissions));
+        ));
     }
 
     @PostMapping
     @Operation(summary = "创建系统用户", description = "创建可登录的系统用户，并为其分配应用权限和实验室访问范围。")
-    public DiyResponseEntity<R<User>> create(@RequestBody UserCreate command) {
-        User user = RpcClient.call(() -> userService.registerNormalUser(command));
-        return DiyResponseEntity.of(R.success(user.mask()));
+    public DiyResponseEntity<R<Object>> create(@RequestBody UserCreate command) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> userService.registerNormalUser(command)).map(User::mask));
     }
 
     @GetMapping("/{userId}/laboratory-scopes")
     @Operation(summary = "查询用户直接分配的实验室范围")
-    public DiyResponseEntity<R<List<String>>> laboratoryScopes(@PathVariable String userId) {
-        return DiyResponseEntity.of(R.success(RpcClient.call(
-                () -> userService.listLaboratoryScopes(new UserPermissionQuery(userId)))));
+    public DiyResponseEntity<R<Object>> laboratoryScopes(@PathVariable String userId) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(
+                () -> userService.listLaboratoryScopes(new UserPermissionQuery(userId))));
     }
 
     @PutMapping("/{userId}")
     @Operation(summary = "修改系统用户", description = "更新指定用户资料，并同步调整应用权限和实验室访问范围。")
-    public DiyResponseEntity<R<User>> update(@PathVariable String userId,
+    public DiyResponseEntity<R<Object>> update(@PathVariable String userId,
                                              @RequestBody UserAuthorizationUpdate command) {
         // URL 是资源身份的唯一来源，忽略客户端在 body 中携带的用户 ID。
         User user = command.user();
@@ -88,14 +85,12 @@ public class UserController {
         UserAuthorizationUpdate downstream = new UserAuthorizationUpdate(
                 user, command.appRelations(), command.laboratoryIds()
         );
-        User updated = RpcClient.call(() -> userService.updateUser(downstream));
-        return DiyResponseEntity.of(R.success(updated.mask()));
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> userService.updateUser(downstream)).map(User::mask));
     }
 
     @DeleteMapping("/{userId}")
     @Operation(summary = "删除用户或联系人", description = "删除指定成员，并清理其应用权限、实验室访问范围和登录上下文。")
-    public DiyResponseEntity<R<Void>> delete(@PathVariable String userId) {
-        RpcClient.run(() -> userService.deleteUser(new UserDelete(userId, null)));
-        return DiyResponseEntity.of(R.success());
+    public DiyResponseEntity<R<Object>> delete(@PathVariable String userId) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> userService.deleteUser(new UserDelete(userId, null))));
     }
 }

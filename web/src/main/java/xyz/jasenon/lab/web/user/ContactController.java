@@ -26,8 +26,7 @@ public class ContactController {
 
     @PostMapping
     @Operation(summary = "创建联系人", description = "创建没有登录密码和系统权限的联系人资料。")
-    public DiyResponseEntity<R<User>> create(@RequestBody ContactUserCreate command) {
-        User user = RpcClient.call(() -> userService.registerContactUser(command));
-        return DiyResponseEntity.of(R.success(user.mask()));
+    public DiyResponseEntity<R<Object>> create(@RequestBody ContactUserCreate command) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> userService.registerContactUser(command)).map(User::mask));
     }
 }

@@ -107,6 +107,8 @@ public final class RpcErrors {
         Throwable current = failure;
         while ((current instanceof CompletionException
                 || current instanceof ExecutionException
+                || current instanceof java.lang.reflect.InvocationTargetException
+                || current instanceof java.lang.reflect.UndeclaredThrowableException
                 || (current instanceof RpcException && !((RpcException) current).isTimeout()))
                 && current.getCause() != null) {
             current = current.getCause();

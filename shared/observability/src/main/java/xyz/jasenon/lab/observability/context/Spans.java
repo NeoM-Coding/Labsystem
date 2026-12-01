@@ -37,8 +37,30 @@ public final class Spans {
                 });
     }
     public static void error(Span span, Throwable error) {
+        if (businessRejection(error)) {
+            span.setAttribute("rpc.outcome", "business_rejection");
+            return;
+        }
         span.recordException(error);
         span.setStatus(StatusCode.ERROR);
+    }
+
+    public static boolean businessRejection(Throwable error) {
+        Throwable cause = error;
+        while ((cause instanceof java.util.concurrent.CompletionException
+                || cause instanceof java.util.concurrent.ExecutionException) && cause.getCause() != null) {
+            cause = cause.getCause();
+        }
+        if (cause instanceof xyz.jasenon.lab.auth.exception.PermissionDeniedException
+                || cause instanceof xyz.jasenon.lab.auth.exception.AuthenticationRequiredException
+                || cause instanceof org.springframework.dao.DuplicateKeyException
+                || cause instanceof org.springframework.dao.DataIntegrityViolationException
+                || cause instanceof org.springframework.dao.ConcurrencyFailureException
+                || cause instanceof xyz.jasenon.lab.common.exception.BusinessException business
+                && business.getHttpStatus() < 500) {
+            return true;
+        }
+        return false;
     }
     public static final class AutoCloseableScope implements AutoCloseable {
         private final Scope scope;

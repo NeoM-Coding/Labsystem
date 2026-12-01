@@ -25,6 +25,33 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class UserServiceDeleteTests {
+    @Test
+    void infrastructureFailureAfterDeletionStillRollsBackTransaction() {
+        User target = User.builder().name("联系人").build();
+        target.setId("contact");
+        when(userMapper.selectById("contact")).thenReturn(target);
+        when(userMapper.deleteById("contact")).thenReturn(1);
+        org.mockito.Mockito.doThrow(new IllegalStateException("authorization offline")).when(auth).removeUser("contact");
+        var manager = new RecordingTransactionManager();
+        var factory = new org.springframework.aop.framework.ProxyFactory(service);
+        factory.setProxyTargetClass(true);
+        factory.addAdvice(new org.springframework.transaction.interceptor.TransactionInterceptor(manager,
+                new org.springframework.transaction.annotation.AnnotationTransactionAttributeSource()));
+        UserServiceImpl proxy = (UserServiceImpl) factory.getProxy();
+        assertThrows(IllegalStateException.class, () -> proxy.deleteUser(new UserDelete("contact", null)));
+        assertEquals(1, manager.rollbacks);
+        assertEquals(0, manager.commits);
+        verify(contextStore, never()).delete("contact");
+    }
+
+    static class RecordingTransactionManager extends org.springframework.transaction.support.AbstractPlatformTransactionManager {
+        int commits;
+        int rollbacks;
+        protected Object doGetTransaction() { return new Object(); }
+        protected void doBegin(Object transaction, org.springframework.transaction.TransactionDefinition definition) { }
+        protected void doCommit(org.springframework.transaction.support.DefaultTransactionStatus status) { commits++; }
+        protected void doRollback(org.springframework.transaction.support.DefaultTransactionStatus status) { rollbacks++; }
+    }
 
     private UserMapper userMapper;
     private Auth auth;
@@ -68,10 +95,8 @@ class UserServiceDeleteTests {
 
     @Test
     void rejectsDeletingCurrentUserBeforeMutation() {
-        BusinessException error = assertThrows(BusinessException.class,
-                () -> service.deleteUser(new UserDelete("operator", null)));
-
-        assertEquals(400, error.getHttpStatus());
+        var result = service.deleteUser(new UserDelete("operator", null));
+        assertEquals(400, result.errorOption().orElseThrow().status());
         verify(auth, never()).removeUser("operator");
     }
 
@@ -80,7 +105,7 @@ class UserServiceDeleteTests {
         User target = User.builder().name("系统用户").username("login-user").build();
         target.setId("protected");
         when(userMapper.selectById("protected")).thenReturn(target);
-        assertThrows(BusinessException.class, () -> service.deleteUser(new UserDelete("protected", null)));
+        assertEquals(false, service.deleteUser(new UserDelete("protected", null)).successful());
         verify(userMapper, never()).deleteById("protected");
         verify(auth, never()).removeUser("protected");
     }
@@ -91,7 +116,7 @@ class UserServiceDeleteTests {
         target.setId("admin");
         when(userMapper.selectById("admin")).thenReturn(target);
         when(auth.list("admin")).thenReturn(java.util.List.of(() -> "super_admin"));
-        assertThrows(BusinessException.class, () -> service.deleteUser(new UserDelete("admin", null)));
+        assertEquals(false, service.deleteUser(new UserDelete("admin", null)).successful());
         verify(userMapper, never()).deleteById("admin");
         verify(auth, never()).removeUser("admin");
     }

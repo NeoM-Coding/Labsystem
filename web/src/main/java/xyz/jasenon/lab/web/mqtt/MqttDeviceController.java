@@ -42,59 +42,52 @@ public class MqttDeviceController {
 
     @GetMapping
     @Operation(summary = "查询MQTT设备", description = "查询设备列表，可按 MQTT 网关和实验室进行筛选。")
-    public DiyResponseEntity<R<List<Device>>> list(
+    public DiyResponseEntity<R<Object>> list(
             @RequestParam(required = false) String gatewayId,
             @RequestParam(required = false) List<String> laboratoryIds) {
-        return DiyResponseEntity.of(R.success(
-                RpcClient.call(() -> deviceCRUD.listByLaboratories(gatewayId, laboratoryIds))
-        ));
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> deviceCRUD.listByLaboratories(gatewayId, laboratoryIds)));
     }
 
     @GetMapping("/telemetry-snapshots")
     @Operation(summary = "查询设备遥测快照", description = "查询可见实验室设备的最新遥测、发生时间和在线状态。")
-    public DiyResponseEntity<R<List<DeviceTelemetrySnapshot>>> telemetrySnapshots(
+    public DiyResponseEntity<R<Object>> telemetrySnapshots(
             @RequestParam(required = false) List<String> laboratoryIds) {
-        return DiyResponseEntity.of(R.success(
-                RpcClient.call(() -> telemetryQuery.snapshots(laboratoryIds))
-        ));
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> telemetryQuery.snapshots(laboratoryIds)));
     }
 
     @GetMapping("/{deviceId}")
     @Operation(summary = "查询MQTT设备详情", description = "根据设备 ID 查询设备配置及当前登记信息。")
-    public DiyResponseEntity<R<Device>> get(@PathVariable String deviceId) {
-        return DiyResponseEntity.of(R.success(RpcClient.call(() -> deviceCRUD.get(deviceId))));
+    public DiyResponseEntity<R<Object>> get(@PathVariable String deviceId) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> deviceCRUD.get(deviceId)));
     }
 
     @PostMapping
     @Operation(summary = "创建MQTT设备", description = "登记一台 MQTT 设备，并同步注册其运行时轮询能力。")
-    public DiyResponseEntity<R<Device>> create(@RequestBody Device device) {
-        return DiyResponseEntity.of(R.success(RpcClient.call(() -> deviceCRUD.create(device))));
+    public DiyResponseEntity<R<Object>> create(@RequestBody Device device) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> deviceCRUD.create(device)));
     }
 
     @PutMapping("/{deviceId}")
     @Operation(summary = "修改MQTT设备", description = "根据设备 ID 更新设备配置，并同步刷新 MQTT 运行时状态。")
-    public DiyResponseEntity<R<Device>> update(@PathVariable String deviceId, @RequestBody Device device) {
-        return DiyResponseEntity.of(R.success(
-                RpcClient.call(() -> deviceCRUD.update(deviceId, device))
-        ));
+    public DiyResponseEntity<R<Object>> update(@PathVariable String deviceId, @RequestBody Device device) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> deviceCRUD.update(deviceId, device)));
     }
 
     @DeleteMapping("/{deviceId}")
     @Operation(summary = "删除MQTT设备", description = "删除指定设备，并注销其轮询和运行时资源。")
-    public DiyResponseEntity<R<Void>> delete(@PathVariable String deviceId) {
-        RpcClient.run(() -> deviceCRUD.delete(deviceId));
-        return DiyResponseEntity.of(R.success());
+    public DiyResponseEntity<R<Object>> delete(@PathVariable String deviceId) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> deviceCRUD.delete(deviceId)));
     }
 
     @PutMapping("/{deviceId}/polling")
     @Operation(summary = "开启设备轮询", description = "启用指定设备的 MQTT 状态轮询任务。")
-    public DiyResponseEntity<R<Pair<Boolean, String>>> enablePolling(@PathVariable String deviceId) {
-        return DiyResponseEntity.of(R.success(RpcClient.call(() -> pollControl.enable(deviceId))));
+    public DiyResponseEntity<R<Object>> enablePolling(@PathVariable String deviceId) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> pollControl.enable(deviceId)));
     }
 
     @DeleteMapping("/{deviceId}/polling")
     @Operation(summary = "关闭设备轮询", description = "停止指定设备的 MQTT 状态轮询任务。")
-    public DiyResponseEntity<R<Pair<Boolean, String>>> disablePolling(@PathVariable String deviceId) {
-        return DiyResponseEntity.of(R.success(RpcClient.call(() -> pollControl.disable(deviceId))));
+    public DiyResponseEntity<R<Object>> disablePolling(@PathVariable String deviceId) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> pollControl.disable(deviceId)));
     }
 }

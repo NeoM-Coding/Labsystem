@@ -35,6 +35,8 @@ public class ActionAuthorizationAspect {
     public Object authorize(ProceedingJoinPoint joinPoint) throws Throwable {
         UserContext context = UserContextHolder.get();
         if (context == null || context.getUserId() == null || context.getUserId().isBlank()) {
+            if (returnsRpcResult(joinPoint)) return xyz.jasenon.lab.common.rpc.RpcResult.rejected(
+                    xyz.jasenon.lab.common.error.ErrorCode.AUTHENTICATION_REQUIRED);
             throw new AuthenticationRequiredException("当前请求缺少有效的 UserContext");
         }
 
@@ -51,12 +53,19 @@ public class ActionAuthorizationAspect {
 
         for (ActionCommand command : commands) {
             if (!auth.check(command)) {
+                if (returnsRpcResult(joinPoint)) return xyz.jasenon.lab.common.rpc.RpcResult.rejected(
+                        xyz.jasenon.lab.common.error.ErrorCode.PERMISSION_DENIED);
                 throw new PermissionDeniedException(
                         command.entityType(), command.entityId(), command.action().str()
                 );
             }
         }
         return joinPoint.proceed();
+    }
+
+    private static boolean returnsRpcResult(ProceedingJoinPoint joinPoint) {
+        return joinPoint.getSignature() instanceof org.aspectj.lang.reflect.MethodSignature method
+                && method.getReturnType() == xyz.jasenon.lab.common.rpc.RpcResult.class;
     }
 
     private static List<String> argumentTypes(Object[] arguments) {

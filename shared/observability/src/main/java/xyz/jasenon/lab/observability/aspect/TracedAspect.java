@@ -73,8 +73,10 @@ public class TracedAspect {
                 var context = Tracing.capture();
                 stage.whenComplete((value, error) -> context.wrap(() -> {
                     long duration = (System.nanoTime() - startedAt) / 1_000_000;
-                    if (error != null) log.error("trace_failure operation={} duration_ms={} error_type={}",
-                            operation, duration, error.getClass().getName());
+                    if (error != null && xyz.jasenon.lab.observability.context.Spans.businessRejection(error)) {
+                        log.info("business_rejection operation={} duration_ms={}", operation, duration);
+                    } else if (error != null) log.error("trace_failure operation={} duration_ms={} error_type={}",
+                            operation, duration, error.getClass().getName(), error);
                     else if (value instanceof RpcResult<?> rpc && !rpc.successful()) {
                         log.warn("trace_failure operation={} duration_ms={} rpc_code={}",
                                 operation, duration, rpc.error().code());
@@ -94,8 +96,16 @@ public class TracedAspect {
             return result;
         } catch (Throwable error) {
             long elapsedMs = (System.nanoTime() - startedAt) / 1_000_000;
-            log.error("trace_failure operation={} duration_ms={} error_type={} error_message={}",
-                    operation, elapsedMs, error.getClass().getName(), error.getMessage(), error);
+            if (error instanceof xyz.jasenon.lab.common.exception.BusinessException business && business.getHttpStatus() < 500
+                    || error instanceof xyz.jasenon.lab.auth.exception.PermissionDeniedException
+                    || error instanceof xyz.jasenon.lab.auth.exception.AuthenticationRequiredException
+                    || error instanceof org.springframework.dao.DataIntegrityViolationException
+                    || error instanceof org.springframework.dao.ConcurrencyFailureException) {
+                log.info("business_rejection operation={} duration_ms={} reason={}", operation, elapsedMs, error.getMessage());
+            } else {
+                log.error("trace_failure operation={} duration_ms={} error_type={} error_message={}",
+                        operation, elapsedMs, error.getClass().getName(), error.getMessage(), error);
+            }
             throw error;
         } finally {
             restoreMdc(TraceContext.USER_ID, previousUserId);

@@ -16,7 +16,7 @@ import java.util.List;
 public class TelemetryController {
     @DubboReference(check=false) private TelemetryService telemetryService;
     @GetMapping("/{type:air-condition|energy}/dashboard")
-    public DiyResponseEntity<R<TelemetryDashboard>> dashboard(@PathVariable String type,
+    public DiyResponseEntity<R<Object>> dashboard(@PathVariable String type,
         @RequestParam TelemetryQuery.Range range,
         @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate startDate,
         @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate endDate,
@@ -25,15 +25,15 @@ public class TelemetryController {
         @RequestParam(required=false) List<String> orgNames,
         @RequestParam(required=false) List<String> deviceIds) {
         var kind=type.equals("air-condition")?TelemetryQuery.Kind.AIR_CONDITION:TelemetryQuery.Kind.ENERGY;
-        return DiyResponseEntity.of(R.success(RpcClient.call(()->telemetryService.dashboard(new TelemetryQuery(kind,range,startDate,endDate,laboratoryIds,buildingNames,orgNames,deviceIds)))));
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(()->telemetryService.dashboard(new TelemetryQuery(kind,range,startDate,endDate,laboratoryIds,buildingNames,orgNames,deviceIds))));
     }
     @GetMapping("/{type:air-condition|energy}/options")
-    public DiyResponseEntity<R<xyz.jasenon.lab.bi.api.view.TelemetryFilterOptions>> options(@PathVariable String type,
+    public DiyResponseEntity<R<Object>> options(@PathVariable String type,
         @RequestParam(required=false) List<String> buildingNames,
         @RequestParam(required=false) List<String> orgNames,
         @RequestParam(required=false) List<String> laboratoryIds) {
         var kind=type.equals("air-condition")?TelemetryQuery.Kind.AIR_CONDITION:TelemetryQuery.Kind.ENERGY;
         var query=new TelemetryQuery(kind,null,null,null,laboratoryIds,buildingNames,orgNames,List.of());
-        return DiyResponseEntity.of(R.success(RpcClient.call(()->telemetryService.filterOptions(query))));
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(()->telemetryService.filterOptions(query)));
     }
 }

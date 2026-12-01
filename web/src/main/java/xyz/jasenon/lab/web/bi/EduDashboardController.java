@@ -38,16 +38,14 @@ public class EduDashboardController {
                     所有状态基于响应 calculatedAt 同一时刻，以 [startAt, endAt) 计算。
                     """
     )
-    public DiyResponseEntity<R<EduDashboardView>> dashboard(
+    public DiyResponseEntity<R<Object>> dashboard(
             @Parameter(description = "统计时间维度", example = "CURRENT_SEMESTER")
             @RequestParam EduTimeRange range,
             @Parameter(description = "可选实验室ID；只能收窄当前用户可见范围")
             @RequestParam(required = false) List<String> laboratoryIds
     ) {
-        return DiyResponseEntity.of(R.success(
-                RpcClient.call(() -> eduDashboardService.dashboard(
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> eduDashboardService.dashboard(
                         new EduDashboardQuery(range, laboratoryIds)
-                ))
-        ));
+                )));
     }
 }

@@ -26,6 +26,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class ApiErrorContractTests {
     @Test
+    void directBusinessOutcomeKeepsStatusAndEnvelopeWithoutException() {
+        var response = DiyResponseEntity.fromRpc(RpcResult.rejected(ErrorCode.PERMISSION_DENIED));
+        assertThat(response.getStatusCode().value()).isEqualTo(403);
+        assertThat(response.getBody().isOk()).isFalse();
+        assertThat(response.getBody().getCode()).isEqualTo(ErrorCode.PERMISSION_DENIED.code());
+    }
+    @Test
     void deviceTimeoutSurvivesDubboSerializationAndRestAdvice() throws Exception {
         BusinessException original = new BusinessException(130001, 504,
                 ErrorCode.MQTT_DEVICE_TIMEOUT.type(), ErrorCode.MQTT_DEVICE_TIMEOUT.message(), null, "trace-device-1");

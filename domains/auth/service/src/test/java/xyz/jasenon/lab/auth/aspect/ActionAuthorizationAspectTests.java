@@ -30,6 +30,27 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ActionAuthorizationAspectTests {
+    public static class RpcService {
+        boolean invoked;
+        @xyz.jasenon.lab.auth.annotation.ActionAuthorized
+        public xyz.jasenon.lab.common.rpc.RpcResult<Void> mutate(TestMutation mutation) {
+            invoked = true;
+            return xyz.jasenon.lab.common.rpc.RpcResult.success();
+        }
+    }
+
+    @Test
+    void rpcPermissionRejectionReturnsValueWithoutExecutingBusinessMethod() {
+        RpcService target = new RpcService();
+        var factory = new org.springframework.aop.aspectj.annotation.AspectJProxyFactory(target);
+        factory.addAspect(aspect);
+        RpcService proxy = factory.getProxy();
+        assertEquals(403, proxy.mutate(new TestMutation("target")).error().status());
+        assertFalse(target.invoked);
+        UserContextHolder.clear();
+        assertEquals(401, proxy.mutate(new TestMutation("target")).error().status());
+        assertFalse(target.invoked);
+    }
 
     private FakeAuth auth;
     private ActionAuthorizationAspect aspect;

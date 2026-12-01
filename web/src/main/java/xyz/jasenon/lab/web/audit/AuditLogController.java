@@ -29,7 +29,7 @@ public class AuditLogController {
 
     @GetMapping
     @Operation(summary = "分页查询审计日志", description = "支持按操作人、操作、资源、链路标识和发生时间筛选。")
-    public DiyResponseEntity<R<AuditLogPage>> page(
+    public DiyResponseEntity<R<Object>> page(
             @RequestParam(defaultValue = "1") long current,
             @RequestParam(defaultValue = "20") long size,
             @RequestParam(required = false) String subjectId,
@@ -52,6 +52,6 @@ public class AuditLogController {
                 current, size, subjectId, subjectName, subjectDisplayName, operation, action,
                 objectType, objectId, eventType, description, traceId, requestId, occurredFrom, occurredTo
         );
-        return DiyResponseEntity.of(R.success(RpcClient.call(() -> auditLogService.page(query))));
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> auditLogService.page(query)));
     }
 }

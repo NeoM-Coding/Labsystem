@@ -11,6 +11,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class RpcClientTests {
+    @Test
+    void outcomePreservesBusinessFailureWithoutThrowingOrMappingSuccess() {
+        var failure = RpcResult.<String>rejected(xyz.jasenon.lab.common.error.ErrorCode.PERMISSION_DENIED);
+        var result = RpcClient.outcome(() -> failure).map(value -> { throw new AssertionError("must not map failure"); });
+        assertEquals(403, result.errorOption().orElseThrow().status());
+        assertEquals(failure.error(), result.error());
+        assertEquals(true, result.dataOption().isEmpty());
+    }
 
     @Test
     void returnsSuccessfulPayload() {

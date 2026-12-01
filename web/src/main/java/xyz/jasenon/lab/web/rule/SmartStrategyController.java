@@ -45,7 +45,7 @@ public class SmartStrategyController {
 
     @GetMapping("/alert-logs")
     @Operation(summary = "分页查询告警日志", description = "按规则、动作组、执行状态和命中时间分页查询动作组告警日志。")
-    public DiyResponseEntity<R<AlertLogPage>> alerts(
+    public DiyResponseEntity<R<Object>> alerts(
             @RequestParam(defaultValue = "1") long current,
             @RequestParam(defaultValue = "20") long size,
             @RequestParam(required = false) String runtimeId,
@@ -54,68 +54,55 @@ public class SmartStrategyController {
             @RequestParam(required = false) Instant matchedFrom,
             @RequestParam(required = false) Instant matchedTo
     ) {
-        return DiyResponseEntity.of(R.success(RpcClient.call(() -> ruleAlertLogService.list(
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> ruleAlertLogService.list(
                 new AlertLogListQuery(current, size, runtimeId, actionGroupId, status, matchedFrom, matchedTo)
-        ))));
+        )));
     }
 
     @GetMapping
     @Operation(summary = "查询智能策略", description = "返回当前用户有权查看的智能策略版本列表。")
-    public DiyResponseEntity<R<List<RuntimeRevision>>> list() {
-        return DiyResponseEntity.of(R.success(
-                RpcClient.call(() -> smartStrategyService.list(new SmartStrategyListQuery()))
-        ));
+    public DiyResponseEntity<R<Object>> list() {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> smartStrategyService.list(new SmartStrategyListQuery())));
     }
 
     @GetMapping("/{runtimeId}")
     @Operation(summary = "查询智能策略详情", description = "根据运行时 ID 查询智能策略的当前版本和配置。")
-    public DiyResponseEntity<R<RuntimeRevision>> get(@PathVariable String runtimeId) {
-        return DiyResponseEntity.of(R.success(
-                RpcClient.call(() -> smartStrategyService.get(new SmartStrategyGet(runtimeId)))
-        ));
+    public DiyResponseEntity<R<Object>> get(@PathVariable String runtimeId) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> smartStrategyService.get(new SmartStrategyGet(runtimeId))));
     }
 
     @PostMapping
     @Operation(summary = "创建智能策略", description = "创建新的规则运行时和首个智能策略版本。")
-    public DiyResponseEntity<R<RuntimeRevision>> create(@RequestBody RuntimeRevision revision) {
-        return DiyResponseEntity.of(R.success(
-                RpcClient.call(() -> smartStrategyService.create(new SmartStrategyCreate(revision)))
-        ));
+    public DiyResponseEntity<R<Object>> create(@RequestBody RuntimeRevision revision) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> smartStrategyService.create(new SmartStrategyCreate(revision))));
     }
 
     @PutMapping("/{runtimeId}")
     @Operation(summary = "修改智能策略", description = "为指定规则运行时保存新的智能策略版本并刷新运行时。")
-    public DiyResponseEntity<R<RuntimeRevision>> update(
+    public DiyResponseEntity<R<Object>> update(
             @PathVariable String runtimeId,
             @RequestBody RuntimeRevision revision) {
         // path ID 是资源身份，规则服务会再次校验它与 revision.runtimeId 一致。
-        return DiyResponseEntity.of(R.success(
-                RpcClient.call(() -> smartStrategyService.update(new SmartStrategyUpdate(runtimeId, revision)))
-        ));
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> smartStrategyService.update(new SmartStrategyUpdate(runtimeId, revision))));
     }
 
     @DeleteMapping("/{runtimeId}")
     @Operation(summary = "删除智能策略", description = "删除指定规则运行时及其持久化策略数据。")
-    public DiyResponseEntity<R<Void>> delete(@PathVariable String runtimeId) {
-        RpcClient.run(() -> smartStrategyService.delete(new SmartStrategyDelete(runtimeId)));
-        return DiyResponseEntity.of(R.success());
+    public DiyResponseEntity<R<Object>> delete(@PathVariable String runtimeId) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> smartStrategyService.delete(new SmartStrategyDelete(runtimeId))));
     }
 
     @PutMapping("/{runtimeId}/enabled")
     @Operation(summary = "启用智能策略", description = "启用指定规则运行时，使智能策略开始参与事件处理。")
-    public DiyResponseEntity<R<RuntimeRevision>> enable(@PathVariable String runtimeId) {
-        return DiyResponseEntity.of(R.success(
-                RpcClient.call(() -> smartStrategyService.changeStatus(
-                        new SmartStrategyStatusChange(runtimeId, true)))
-        ));
+    public DiyResponseEntity<R<Object>> enable(@PathVariable String runtimeId) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> smartStrategyService.changeStatus(
+                        new SmartStrategyStatusChange(runtimeId, true))));
     }
 
     @DeleteMapping("/{runtimeId}/enabled")
     @Operation(summary = "停用智能策略", description = "停用指定规则运行时，同时保留其策略配置和版本数据。")
-    public DiyResponseEntity<R<RuntimeRevision>> disable(@PathVariable String runtimeId) {
-        return DiyResponseEntity.of(R.success(
-                RpcClient.call(() -> smartStrategyService.changeStatus(
-                        new SmartStrategyStatusChange(runtimeId, false)))
-        ));
+    public DiyResponseEntity<R<Object>> disable(@PathVariable String runtimeId) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> smartStrategyService.changeStatus(
+                        new SmartStrategyStatusChange(runtimeId, false))));
     }
 }

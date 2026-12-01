@@ -12,6 +12,10 @@ public record RpcError(
         Object data
 ) implements Serializable {
 
+    public boolean systemFailure() {
+        return status >= 500;
+    }
+
     public RpcError(int code, RpcErrorType type, int status, String message, String traceId) {
         this(code, type, status, message, traceId, null);
     }

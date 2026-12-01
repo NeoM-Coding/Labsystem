@@ -16,6 +16,23 @@ import java.util.concurrent.CompletableFuture;
 import static org.assertj.core.api.Assertions.*;
 
 public class TracingTests {
+    @Test void businessRejectionDoesNotBecomeSystemErrorButDependencyFailureDoes() throws Throwable {
+        Tracing.operation("rejected").invoke(() -> xyz.jasenon.lab.common.rpc.RpcResult.rejected(
+                xyz.jasenon.lab.common.error.ErrorCode.PERMISSION_DENIED));
+        Tracing.operation("conflict").run(() -> {
+            try { throw new org.springframework.dao.DuplicateKeyException("duplicate"); }
+            catch (RuntimeException error) { Tracing.failure(error); }
+        });
+        assertThatThrownBy(() -> Tracing.operation("dependency").run(() -> { throw new IllegalStateException("offline"); }))
+                .isInstanceOf(IllegalStateException.class);
+        var spans = exporter.getFinishedSpanItems();
+        assertThat(spans.get(0).getStatus().getStatusCode()).isEqualTo(StatusCode.UNSET);
+        assertThat(spans.get(0).getEvents()).isEmpty();
+        assertThat(spans.get(1).getStatus().getStatusCode()).isEqualTo(StatusCode.UNSET);
+        assertThat(spans.get(1).getEvents()).isEmpty();
+        assertThat(spans.get(2).getStatus().getStatusCode()).isEqualTo(StatusCode.ERROR);
+        assertThat(spans.get(2).getEvents()).isNotEmpty();
+    }
     @Test
     @org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable(named = "TRACING_TEMPO_SMOKE", matches = "true")
     void javaMethodSpansReachTempo() throws Exception {

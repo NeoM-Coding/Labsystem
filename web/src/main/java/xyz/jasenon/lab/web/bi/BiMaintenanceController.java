@@ -12,14 +12,14 @@ import java.util.*;
 public class BiMaintenanceController {
     @DubboReference(check=false) private BiMaintenanceService maintenanceService;
     public record Backfill(LocalDate startDate,LocalDate endDate) {}
-    @GetMapping public DiyResponseEntity<R<List<Map<String,Object>>>> status() { return DiyResponseEntity.of(R.success(RpcClient.call(()->maintenanceService.status()))); }
-    @PostMapping("/backfill") public DiyResponseEntity<R<String>> backfill(@RequestBody Backfill input) {
-        return DiyResponseEntity.of(R.success(RpcClient.call(()->maintenanceService.backfill(input.startDate(),input.endDate()))));
+    @GetMapping public DiyResponseEntity<R<Object>> status() { return DiyResponseEntity.fromRpc(RpcClient.outcome(()->maintenanceService.status())); }
+    @PostMapping("/backfill") public DiyResponseEntity<R<Object>> backfill(@RequestBody Backfill input) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(()->maintenanceService.backfill(input.startDate(),input.endDate())));
     }
-    @PostMapping("/{jobId}/retry") public DiyResponseEntity<R<String>> retry(@PathVariable String jobId) {
-        return DiyResponseEntity.of(R.success(RpcClient.call(()->maintenanceService.retry(jobId))));
+    @PostMapping("/{jobId}/retry") public DiyResponseEntity<R<Object>> retry(@PathVariable String jobId) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(()->maintenanceService.retry(jobId)));
     }
-    @PostMapping("/archive") public DiyResponseEntity<R<String>> archive(@RequestParam(defaultValue="true") boolean dryRun) {
-        return DiyResponseEntity.of(R.success(RpcClient.call(()->maintenanceService.archive(dryRun))));
+    @PostMapping("/archive") public DiyResponseEntity<R<Object>> archive(@RequestParam(defaultValue="true") boolean dryRun) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(()->maintenanceService.archive(dryRun)));
     }
 }

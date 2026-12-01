@@ -34,11 +34,11 @@ public class SessionController {
 
     @PostMapping
     @Operation(summary = "用户登录", description = "校验用户名和密码，创建 Sa-Token 会话并返回登录信息。")
-    public DiyResponseEntity<R<UserSession>> login(@RequestBody UserLoginRequest request,
+    public DiyResponseEntity<R<Object>> login(@RequestBody UserLoginRequest request,
                                                    HttpServletResponse resp) {
-        User user = RpcClient.call(
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(
                 () -> userService.authenticate(request.username(), request.password())
-        );
+        ).map(user -> {
         UserSession session = sessionManager.login(user);
         ResponseCookie cookie = ResponseCookie.from(session.tokenName(), session.tokenValue())
                 .httpOnly(true)
@@ -47,26 +47,23 @@ public class SessionController {
                 .path("/")
                 .build();
         resp.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
-        return DiyResponseEntity.of(R.success(
-            session
-        ));
+        return session;
+        }));
     }
 
     @GetMapping("/current")
     @Operation(summary = "获取当前会话", description = "根据当前请求携带的 cookie 获取用户信息和 Sa-Token 会话信息。")
-    public DiyResponseEntity<R<UserSession>> current() {
-        User user = RpcClient.call(userService::current);
-        return DiyResponseEntity.of(R.success(sessionManager.current(user)));
+    public DiyResponseEntity<R<Object>> current() {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(userService::current).map(sessionManager::current));
     }
 
     @DeleteMapping
     @Operation(summary = "用户登出", description = "用户携带cookie 登出，清除 cookie, redis 缓存。")
-    public DiyResponseEntity<R<Void>> logout(HttpServletResponse resp){
-        RpcClient.run(userService::logout);
-        sessionManager.logout();
-        return DiyResponseEntity.of(
-                R.success()
-        );
+    public DiyResponseEntity<R<Object>> logout(HttpServletResponse resp){
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(userService::logout).map(ignored -> {
+            sessionManager.logout();
+            return null;
+        }));
     }
 
 }

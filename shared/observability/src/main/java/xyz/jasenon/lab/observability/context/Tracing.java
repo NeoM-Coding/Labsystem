@@ -32,7 +32,8 @@ public final class Tracing {
             Spans.error(span, error);
         } else if (result instanceof RpcResult<?> rpc && !rpc.successful()) {
             span.setAttribute("rpc.business.code", rpc.error().code());
-            span.setStatus(StatusCode.ERROR);
+            span.setAttribute("rpc.outcome", rpc.error().systemFailure() ? "system_failure" : "business_rejection");
+            if (rpc.error().systemFailure()) span.setStatus(StatusCode.ERROR);
         }
     }
 

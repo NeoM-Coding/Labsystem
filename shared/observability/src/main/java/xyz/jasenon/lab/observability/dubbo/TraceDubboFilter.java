@@ -47,7 +47,8 @@ public class TraceDubboFilter implements Filter {
                 else if (completed != null && completed.getValue() instanceof RpcResult<?> rpc && !rpc.successful()) {
                     span.setAttribute("rpc.business.code", rpc.error().code());
                     span.setAttribute("rpc.business.type", rpc.error().type().name());
-                    span.setStatus(StatusCode.ERROR);
+                    span.setAttribute("rpc.outcome", rpc.error().systemFailure() ? "system_failure" : "business_rejection");
+                    if (rpc.error().systemFailure()) span.setStatus(StatusCode.ERROR);
                 }
                 span.end();
             };

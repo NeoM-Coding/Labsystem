@@ -37,6 +37,11 @@ public class AuditLogAspect {
     public Object audit(ProceedingJoinPoint joinPoint, Audited audited) throws Throwable {
         // 只记录已经成功完成的管理员操作，失败调用由运维追踪日志负责。
         Object result = joinPoint.proceed();
+        Object outcome = result instanceof org.springframework.http.ResponseEntity<?> response ? response.getBody() : result;
+        if (outcome instanceof xyz.jasenon.lab.common.rpc.RpcResult<?> rpc && !rpc.successful()
+                || outcome instanceof xyz.jasenon.lab.common.util.R<?> envelope && !envelope.isOk()) {
+            return result;
+        }
         UserContext subject = UserContextHolder.get();
         if (subject == null || subject.getUserId() == null || subject.getUserId().isBlank()) {
             log.warn("audit_skipped reason=missing_user_context method={}", joinPoint.getSignature().toShortString());

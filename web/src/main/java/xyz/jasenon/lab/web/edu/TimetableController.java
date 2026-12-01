@@ -57,15 +57,13 @@ public class TimetableController {
 
     @GetMapping
     @Operation(summary = "查询课表", description = "学期必填；请求的实验室范围会与当前会话可见实验室取交集。")
-    public DiyResponseEntity<R<List<TimetableView>>> list(
+    public DiyResponseEntity<R<Object>> list(
             @RequestParam String semesterId,
             @RequestParam(required = false) List<String> laboratoryIds
     ) {
-        return DiyResponseEntity.of(R.success(
-                RpcClient.call(() -> timetableService.list(
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> timetableService.list(
                         new TimetableListQuery(semesterId, laboratoryIds)
-                ))
-        ));
+                )));
     }
 
     @PostMapping
@@ -73,15 +71,13 @@ public class TimetableController {
             summary = "创建排课",
             description = "同学期内，同实验室或同教师在相同星期、有效周次及重叠时间内不能重复排课。"
     )
-    public DiyResponseEntity<R<TimetableView>> create(@RequestBody TimetableCreate command) {
-        return DiyResponseEntity.of(R.success(
-                RpcClient.call(() -> timetableService.create(command))
-        ));
+    public DiyResponseEntity<R<Object>> create(@RequestBody TimetableCreate command) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> timetableService.create(command)));
     }
 
     @PutMapping("/{timetableId}")
     @Operation(summary = "修改排课", description = "全量修改课表，并在排除自身记录后重新执行冲突检查。")
-    public DiyResponseEntity<R<TimetableView>> update(
+    public DiyResponseEntity<R<Object>> update(
             @PathVariable String timetableId,
             @RequestBody TimetableUpdate command
     ) {
@@ -100,51 +96,49 @@ public class TimetableController {
                 command.endTime(),
                 command.weekday()
         );
-        return DiyResponseEntity.of(R.success(
-                RpcClient.call(() -> timetableService.update(downstream))
-        ));
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> timetableService.update(downstream)));
     }
 
     @DeleteMapping("/{timetableId}")
     @Operation(summary = "删除排课", description = "删除一条当前用户有权访问的实验室课表。")
-    public DiyResponseEntity<R<Void>> delete(@PathVariable String timetableId) {
-        RpcClient.run(() -> timetableService.delete(new TimetableDelete(timetableId)));
-        return DiyResponseEntity.of(R.success());
+    public DiyResponseEntity<R<Object>> delete(@PathVariable String timetableId) {
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> timetableService.delete(new TimetableDelete(timetableId))));
     }
 
     @DeleteMapping
     @Operation(summary = "清空实验室课表", description = "清空指定学期、指定实验室的全部课表记录。")
-    public DiyResponseEntity<R<Void>> clear(
+    public DiyResponseEntity<R<Object>> clear(
             @RequestParam String semesterId,
             @RequestParam String laboratoryId
     ) {
-        RpcClient.run(() -> timetableService.clear(new TimetableClear(semesterId, laboratoryId)));
-        return DiyResponseEntity.of(R.success());
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> timetableService.clear(new TimetableClear(semesterId, laboratoryId))));
     }
 
     @GetMapping("/import-template")
     @Operation(summary = "下载课表 Excel 模板", description = "第一张表为无表头的课表数据，A-G 对应周一至周日；第二张表为填写说明。需要课表管理权限。")
-    public ResponseEntity<byte[]> importTemplate() {
-        byte[] content = RpcClient.call(() -> timetableService.importTemplate(
-                new TimetableImportTemplateQuery()));
-        return ResponseEntity.ok()
+    public ResponseEntity<?> importTemplate() {
+        return RpcClient.outcome(() -> timetableService.importTemplate(
+                new TimetableImportTemplateQuery())).<ResponseEntity<?>>fold(
+                error -> DiyResponseEntity.fromRpc(xyz.jasenon.lab.common.rpc.RpcResult.failure(error)),
+                content -> ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION,
                         "attachment; filename=\"timetable-import-template.xlsx\"")
                 .contentType(MediaType.parseMediaType(
                         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-                .body(content);
+                .body(content));
     }
 
     @GetMapping("/export")
     @Operation(summary = "导出可打印的 Excel 课表", description = "学期和实验室必填，每个实验室一张工作表，A3 横向单页打印。包含全部课程，不受前端搜索词影响；需要课表查看权限和实验室可见权限。")
-    public ResponseEntity<byte[]> exportExcel(@RequestParam String semesterId,
+    public ResponseEntity<?> exportExcel(@RequestParam String semesterId,
                                               @RequestParam List<String> laboratoryIds) {
-        byte[] content = RpcClient.call(() -> timetableService.exportExcel(
-                new TimetableExportQuery(semesterId, laboratoryIds)));
-        return ResponseEntity.ok()
+        return RpcClient.outcome(() -> timetableService.exportExcel(
+                new TimetableExportQuery(semesterId, laboratoryIds))).<ResponseEntity<?>>fold(
+                error -> DiyResponseEntity.fromRpc(xyz.jasenon.lab.common.rpc.RpcResult.failure(error)),
+                content -> ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"timetable-print.xlsx\"")
                 .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-                .body(content);
+                .body(content));
     }
 
     @PostMapping(value = "/import", consumes = "multipart/form-data")
@@ -156,7 +150,7 @@ public class TimetableController {
                     每条课表独立提交，响应包含成功数、失败数和错误位置。
                     """
     )
-    public DiyResponseEntity<R<TimetableImportResult>> importExcel(
+    public DiyResponseEntity<R<Object>> importExcel(
             @Parameter(description = "仅支持 .xlsx 或 .xls，最大 5 MiB")
             @RequestPart("excel") MultipartFile excel,
             @RequestParam String semesterId,
@@ -177,8 +171,6 @@ public class TimetableController {
         TimetableImport command = new TimetableImport(
                 semesterId, laboratoryId, excel.getOriginalFilename(), content
         );
-        return DiyResponseEntity.of(R.success(
-                RpcClient.call(() -> timetableService.importExcel(command))
-        ));
+        return DiyResponseEntity.fromRpc(RpcClient.outcome(() -> timetableService.importExcel(command)));
     }
 }

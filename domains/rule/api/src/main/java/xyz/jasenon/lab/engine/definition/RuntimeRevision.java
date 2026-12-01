@@ -87,7 +87,9 @@ public record RuntimeRevision(
 
     public record TimeConditionGroupDefinition(
             String groupId,
-            List<TimeConditionDefinition> conditions
+            List<TimeConditionDefinition> conditions,
+            TimeGroupType sourceType,
+            TimetableSnapshot timetable
     ) implements Serializable {
 
         @Serial
@@ -95,6 +97,51 @@ public record RuntimeRevision(
 
         public TimeConditionGroupDefinition {
             conditions = immutableList(conditions);
+            sourceType = sourceType == null ? TimeGroupType.STANDARD : sourceType;
+        }
+
+        public TimeConditionGroupDefinition(String groupId, List<TimeConditionDefinition> conditions) {
+            this(groupId, conditions, TimeGroupType.STANDARD, null);
+        }
+    }
+
+    public enum TimeGroupType {
+        STANDARD, TIMETABLE
+    }
+
+    /** Independent import snapshot; runtime compilation must never reload the source timetable. */
+    public record TimetableSnapshot(
+            String laboratoryId,
+            String semesterId,
+            LocalDate semesterStartDate,
+            LocalDate semesterEndDate,
+            String zoneId,
+            List<CourseTimeRule> rules
+    ) implements Serializable {
+        public TimetableSnapshot {
+            rules = immutableList(rules);
+        }
+    }
+
+    public record CourseTimeRule(
+            String ruleId,
+            String sourceTimetableId,
+            String courseName,
+            String teacherName,
+            Integer startWeek,
+            Integer endWeek,
+            String weekType,
+            Integer weekday,
+            LocalTime startTime,
+            LocalTime endTime,
+            Integer startSection,
+            Integer endSection
+    ) implements Serializable {
+        public CourseTimeRule(String ruleId, String sourceTimetableId, String courseName, String teacherName,
+                              Integer startWeek, Integer endWeek, String weekType, Integer weekday,
+                              LocalTime startTime, LocalTime endTime) {
+            this(ruleId, sourceTimetableId, courseName, teacherName, startWeek, endWeek, weekType, weekday,
+                    startTime, endTime, null, null);
         }
     }
 

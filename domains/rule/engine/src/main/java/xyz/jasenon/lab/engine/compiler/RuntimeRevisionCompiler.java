@@ -5,6 +5,7 @@ import xyz.jasenon.lab.engine.action.Action;
 import xyz.jasenon.lab.engine.action.ReportAction;
 import xyz.jasenon.lab.engine.definition.RuntimeRevision;
 import xyz.jasenon.lab.engine.definition.RuntimeRevision.ActionType;
+import xyz.jasenon.lab.engine.definition.RuntimeRevision.TimeGroupType;
 import xyz.jasenon.lab.engine.eval.LogicType;
 import xyz.jasenon.lab.engine.event.DeviceEventKey;
 import xyz.jasenon.lab.engine.plan.RuntimePlan;
@@ -46,7 +47,8 @@ public final class RuntimeRevisionCompiler {
         for (var group : revision.timeConditionGroups()) {
             List<TimeCondition> windows = new ArrayList<>();
             Set<String> ids = new HashSet<>();
-            for (var c : group.conditions()) {
+            for (var c : group.sourceType() == TimeGroupType.TIMETABLE
+                    ? TimetableConditionExpander.expand(group.timetable()) : group.conditions()) {
                 if (!ids.add(text(c.conditionId())))
                     throw new IllegalArgumentException("duplicate time condition: " + c.conditionId());
                 CalendarConstraint calendar = new CalendarConstraint(c.startDate(), c.endDate(), c.weekdays(), ZoneId.of(text(c.zoneId())));

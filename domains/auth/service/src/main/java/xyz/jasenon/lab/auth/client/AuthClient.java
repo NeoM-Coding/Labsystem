@@ -30,6 +30,7 @@ public class AuthClient implements AuthorizationOperations {
     }
 
     private final ApiClient client;
+    private final String dependencyAddress;
     private final String tenantId;
     private final int depth;
     private final long lookupPageSize;
@@ -39,6 +40,9 @@ public class AuthClient implements AuthorizationOperations {
         ApiClient client = new ApiClient();
         client.updateBaseUri(properties.getBaseUrl());
         this.client = client;
+        var uri = java.net.URI.create(properties.getBaseUrl());
+        this.dependencyAddress = uri.getScheme() + "://" + uri.getHost()
+                + (uri.getPort() < 0 ? "" : ":" + uri.getPort());
         this.tenantId = properties.getTenantId();
         this.depth = properties.getDepth();
         this.lookupPageSize = properties.getLookupPageSize();
@@ -59,7 +63,9 @@ public class AuthClient implements AuthorizationOperations {
             }
             throw new IllegalStateException("Permify 中尚未上传授权模型");
         } catch (ApiException e) {
-            throw new IllegalStateException("Permify schema 版本号同步失败", e);
+            log.error("auth_dependency_failure operation=schema.list endpoint={} tenant={} http_status={}",
+                    dependencyAddress, tenantId, e.getCode(), e);
+            throw dependencyFailure("授权服务不可用，无法同步权限模型版本", e);
         }
     }
 

@@ -74,4 +74,25 @@ class UserServiceDeleteTests {
         assertEquals(400, error.getHttpStatus());
         verify(auth, never()).removeUser("operator");
     }
+
+    @Test
+    void rejectsSystemLoginUserBeforeMutation() {
+        User target = User.builder().name("系统用户").username("login-user").build();
+        target.setId("protected");
+        when(userMapper.selectById("protected")).thenReturn(target);
+        assertThrows(BusinessException.class, () -> service.deleteUser(new UserDelete("protected", null)));
+        verify(userMapper, never()).deleteById("protected");
+        verify(auth, never()).removeUser("protected");
+    }
+
+    @Test
+    void rejectsSuperAdminEvenWithoutLoginFields() {
+        User target = User.builder().name("超级管理员").build();
+        target.setId("admin");
+        when(userMapper.selectById("admin")).thenReturn(target);
+        when(auth.list("admin")).thenReturn(java.util.List.of(() -> "super_admin"));
+        assertThrows(BusinessException.class, () -> service.deleteUser(new UserDelete("admin", null)));
+        verify(userMapper, never()).deleteById("admin");
+        verify(auth, never()).removeUser("admin");
+    }
 }

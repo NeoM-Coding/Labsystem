@@ -18,6 +18,11 @@ public interface RelationShip extends Permission {
         smart_manager,
         smart_viewer,
         smart_keeper,
+        access_control_controller,
+        aircondition_control_controller,
+        circuitbreak_control_controller,
+        light_control_controller,
+        sensor_control_controller,
 
         log_viewer,
 

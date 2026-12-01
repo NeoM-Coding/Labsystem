@@ -20,6 +20,11 @@ public interface Action extends Permission {
         manage_smart_strategy,
         change_smart_strategy_status,
         list_smart_strategies,
+        control_access,
+        control_aircondition,
+        control_circuitbreak,
+        control_light,
+        control_sensor,
 
         list_audit_logs,
         list_alert_logs,

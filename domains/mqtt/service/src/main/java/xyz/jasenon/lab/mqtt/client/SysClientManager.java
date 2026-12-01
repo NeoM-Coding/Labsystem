@@ -185,6 +185,7 @@ public class SysClientManager implements MqttIo {
     }
 
     private void assertVisible(MqttTask task) {
+        visibleLaboratoryScope.requireControl(task.getType());
         if (task.getLaboratoryId() == null
                 || visibleLaboratoryScope.resolve(List.of(task.getLaboratoryId())).isEmpty()) {
             throw new BusinessException(ErrorCode.MQTT_DEVICE_ACCESS_DENIED, "无权控制该实验室设备");

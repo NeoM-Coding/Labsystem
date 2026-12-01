@@ -245,8 +245,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         if (userId.equals(context.getUserId())) {
             throw new BusinessException(ErrorCode.SELF_DELETION_FORBIDDEN, "不能删除当前登录用户");
         }
-        if (getById(userId) == null) {
+        User target = getById(userId);
+        if (target == null) {
             throw new BusinessException(ErrorCode.CONTACT_NOT_FOUND, "用户或联系人不存在");
+        }
+        if (!isBlank(target.getUsername()) || !isBlank(target.getPassword())
+                || auth.list(userId).stream().anyMatch(permission -> "super_admin".equals(permission.str()))) {
+            throw new BusinessException(ErrorCode.VALIDATION_FAILED, "系统用户和超级管理员禁止删除");
         }
         if (!removeById(userId)) {
             throw new BusinessException(ErrorCode.CONTACT_NOT_FOUND, "用户或联系人不存在");

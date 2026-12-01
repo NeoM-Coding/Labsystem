@@ -46,6 +46,18 @@ entity app {
 
 	relation smart_keeper @user
 
+	relation access_control_controller @user
+	relation aircondition_control_controller @user
+	relation circuitbreak_control_controller @user
+	relation light_control_controller @user
+	relation sensor_control_controller @user
+
+	action control_access = access_control_controller or super_admin
+	action control_aircondition = aircondition_control_controller or super_admin
+	action control_circuitbreak = circuitbreak_control_controller or super_admin
+	action control_light = light_control_controller or super_admin
+	action control_sensor = sensor_control_controller or super_admin
+
 	action manage_smart_strategy = smart_manager or super_admin
 
 	action change_smart_strategy_status = smart_manager or smart_keeper or super_admin

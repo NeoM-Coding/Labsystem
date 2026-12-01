@@ -69,6 +69,13 @@ public class UserController {
         return DiyResponseEntity.of(R.success(user.mask()));
     }
 
+    @GetMapping("/{userId}/laboratory-scopes")
+    @Operation(summary = "查询用户直接分配的实验室范围")
+    public DiyResponseEntity<R<List<String>>> laboratoryScopes(@PathVariable String userId) {
+        return DiyResponseEntity.of(R.success(RpcClient.call(
+                () -> userService.listLaboratoryScopes(new UserPermissionQuery(userId)))));
+    }
+
     @PutMapping("/{userId}")
     @Operation(summary = "修改系统用户", description = "更新指定用户资料，并同步调整应用权限和实验室访问范围。")
     public DiyResponseEntity<R<User>> update(@PathVariable String userId,

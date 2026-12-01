@@ -61,6 +61,12 @@ public class LaboratoryAuthorizationService implements LaboratoryAuthorization {
     }
 
     @Override
+    public Set<String> directlyGrantedLaboratoryIds(String userId) {
+        return operations.entityIdsOf(SourceType.laboratory, RelationShip.Laboratory.viewer,
+                SourceType.user, requireText(userId, "userId"));
+    }
+
+    @Override
     public Set<String> usersWhoCanView(String laboratoryId) {
         return operations.lookupSubjectIds(
                 SourceType.laboratory,

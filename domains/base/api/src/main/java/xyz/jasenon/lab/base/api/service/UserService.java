@@ -23,6 +23,8 @@ public interface UserService {
 
     RpcResult<List<String>> listPermissions(UserPermissionQuery query);
 
+    RpcResult<List<String>> listLaboratoryScopes(UserPermissionQuery query);
+
     RpcResult<Void> logout();
 
     RpcResult<User> registerNormalUser(UserCreate command);

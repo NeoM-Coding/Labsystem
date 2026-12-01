@@ -13,6 +13,8 @@ public interface LaboratoryAuthorization {
 
     Set<String> visibleLaboratoryIds(String userId);
 
+    Set<String> directlyGrantedLaboratoryIds(String userId);
+
     Set<String> usersWhoCanView(String laboratoryId);
 
     LaboratoryMembers members(String laboratoryId);

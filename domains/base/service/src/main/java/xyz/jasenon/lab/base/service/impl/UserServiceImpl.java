@@ -118,6 +118,17 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
     @Override
+    @ActionAuthorized
+    @Traced("user-service.laboratory-scopes")
+    public RpcResult<List<String>> listLaboratoryScopes(UserPermissionQuery query) {
+        if (query == null || isBlank(query.userId())) {
+            throw new BusinessException(ErrorCode.USER_ID_REQUIRED);
+        }
+        return RpcResult.success(laboratoryAuthorization.directlyGrantedLaboratoryIds(query.userId().trim())
+                .stream().sorted().toList());
+    }
+
+    @Override
     @Traced(value = "user-service.logout", recordArgs = false)
     public RpcResult<Void> logout() {
         UserContext context = requireUserContext();

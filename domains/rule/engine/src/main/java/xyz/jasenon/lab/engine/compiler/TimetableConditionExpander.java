@@ -48,6 +48,53 @@ public final class TimetableConditionExpander {
             if (before == result.size())
                 throw new IllegalArgumentException("course rule has no effective dates: " + rule.ruleId());
         }
-        return List.copyOf(result);
+        List<TimeConditionDefinition> merged = merge(result, snapshot.zoneId());
+        return snapshot.matchMode() == TimetableMatchMode.FREE_TIME
+                ? complement(merged, start, end, snapshot.zoneId()) : merged;
+    }
+
+    private static TimeConditionDefinition window(LocalDate date, LocalTime start, LocalTime end, String zone) {
+        return new TimeConditionDefinition("timetable:" + date + ":" + start + ":" + end,
+                TimeConditionType.WINDOW, date, date, Set.of(), zone, start, end, null);
+    }
+
+    private static List<TimeConditionDefinition> merge(List<TimeConditionDefinition> input, String zone) {
+        List<TimeConditionDefinition> sorted = input.stream().sorted(Comparator
+                .comparing(TimeConditionDefinition::startDate).thenComparing(TimeConditionDefinition::startTime)).toList();
+        List<TimeConditionDefinition> merged = new ArrayList<>();
+        for (var current : sorted) {
+            if (!merged.isEmpty()) {
+                var previous = merged.get(merged.size() - 1);
+                if (previous.startDate().equals(current.startDate()) && !current.startTime().isAfter(previous.endTime())) {
+                    merged.set(merged.size() - 1, window(current.startDate(), previous.startTime(),
+                            previous.endTime().isAfter(current.endTime()) ? previous.endTime() : current.endTime(), zone));
+                    continue;
+                }
+            }
+            merged.add(window(current.startDate(), current.startTime(), current.endTime(), zone));
+        }
+        return List.copyOf(merged);
+    }
+
+    private static List<TimeConditionDefinition> complement(List<TimeConditionDefinition> occupied,
+                                                            LocalDate start, LocalDate end, String zone) {
+        Map<LocalDate, List<TimeConditionDefinition>> byDate = new HashMap<>();
+        occupied.forEach(c -> byDate.computeIfAbsent(c.startDate(), ignored -> new ArrayList<>()).add(c));
+        List<TimeConditionDefinition> free = new ArrayList<>();
+        for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
+            LocalTime cursor = LocalTime.MIDNIGHT;
+            for (var course : byDate.getOrDefault(date, List.of())) {
+                if (cursor.isBefore(course.startTime())) free.add(window(date, cursor, course.startTime(), zone));
+                cursor = course.endTime();
+            }
+            // Equal start/end is deliberately invalid for ordinary windows. Split a whole free day
+            // into two adjacent half-open windows; together they cover midnight to next midnight exactly.
+            if (cursor.equals(LocalTime.MIDNIGHT)) {
+                free.add(window(date, LocalTime.MIDNIGHT, LocalTime.NOON, zone));
+                cursor = LocalTime.NOON;
+            }
+            free.add(window(date, cursor, LocalTime.MIDNIGHT, zone));
+        }
+        return List.copyOf(free);
     }
 }

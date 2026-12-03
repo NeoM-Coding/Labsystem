@@ -116,12 +116,20 @@ public record RuntimeRevision(
             LocalDate semesterStartDate,
             LocalDate semesterEndDate,
             String zoneId,
-            List<CourseTimeRule> rules
+            List<CourseTimeRule> rules,
+            TimetableMatchMode matchMode
     ) implements Serializable {
         public TimetableSnapshot {
             rules = immutableList(rules);
+            matchMode = matchMode == null ? TimetableMatchMode.CLASS_TIME : matchMode;
+        }
+        public TimetableSnapshot(String laboratoryId, String semesterId, LocalDate semesterStartDate,
+                                 LocalDate semesterEndDate, String zoneId, List<CourseTimeRule> rules) {
+            this(laboratoryId, semesterId, semesterStartDate, semesterEndDate, zoneId, rules, TimetableMatchMode.CLASS_TIME);
         }
     }
+
+    public enum TimetableMatchMode { CLASS_TIME, FREE_TIME }
 
     public record CourseTimeRule(
             String ruleId,
